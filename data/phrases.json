@@ -1,0 +1,25 @@
+{
+  "_note": "旅途常用句：普通话 / 粤语（港澳口语写法）/ 英语。离线可用，也用作翻译的快速匹配。",
+  "phrases": [
+    { "id": "hello", "scene": "basic", "cmn": "你好", "yue": "你好", "en": "Hello" },
+    { "id": "thanks-service", "scene": "basic", "cmn": "谢谢（对服务）", "yue": "唔該", "en": "Thank you (for a service)" },
+    { "id": "thanks-gift", "scene": "basic", "cmn": "谢谢（收到礼物）", "yue": "多謝", "en": "Thank you (for a gift)" },
+    { "id": "excuse", "scene": "basic", "cmn": "不好意思，请问一下", "yue": "唔好意思，請問吓", "en": "Excuse me" },
+    { "id": "slow", "scene": "basic", "cmn": "请说慢一点", "yue": "唔該講慢少少", "en": "Could you speak more slowly, please?" },
+    { "id": "no-cantonese", "scene": "basic", "cmn": "我不会说粤语，可以说普通话吗？", "yue": "我唔識講廣東話，可唔可以講普通話？", "en": "I don't speak Cantonese. Do you speak Mandarin?" },
+    { "id": "toilet", "scene": "way", "cmn": "请问洗手间在哪里？", "yue": "請問洗手間喺邊度？", "en": "Excuse me, where is the restroom?" },
+    { "id": "how-to-go", "scene": "way", "cmn": "请问大三巴怎么走？", "yue": "請問大三巴點樣行？", "en": "How do I get to the Ruins of St. Paul's?" },
+    { "id": "shuttle", "scene": "way", "cmn": "请问发财车在哪里坐？", "yue": "請問發財車喺邊度搭？", "en": "Where do I catch the free hotel shuttle?" },
+    { "id": "taxi", "scene": "way", "cmn": "请帮我叫一辆出租车", "yue": "唔該幫我叫架的士", "en": "Could you call me a taxi, please?" },
+    { "id": "lost", "scene": "way", "cmn": "我迷路了", "yue": "我蕩失路", "en": "I'm lost" },
+    { "id": "how-much", "scene": "food", "cmn": "这个多少钱？", "yue": "呢個幾多錢？", "en": "How much is this?" },
+    { "id": "pay", "scene": "food", "cmn": "可以用微信或者支付宝吗？", "yue": "可唔可以用微信或者支付寶？", "en": "Can I pay with WeChat Pay or Alipay?" },
+    { "id": "bill", "scene": "food", "cmn": "买单", "yue": "埋單", "en": "The bill, please" },
+    { "id": "no-spicy", "scene": "food", "cmn": "不要辣", "yue": "唔要辣", "en": "No chili, please" },
+    { "id": "no-ice", "scene": "food", "cmn": "不要冰", "yue": "走冰", "en": "No ice, please" },
+    { "id": "takeaway", "scene": "food", "cmn": "打包带走", "yue": "外賣", "en": "To take away, please" },
+    { "id": "help", "scene": "help", "cmn": "救命！", "yue": "救命呀！", "en": "Help!" },
+    { "id": "police", "scene": "help", "cmn": "请帮我报警", "yue": "唔該幫我報警", "en": "Please call the police" },
+    { "id": "hospital", "scene": "help", "cmn": "我要去医院", "yue": "我要去醫院", "en": "I need to go to a hospital" }
+  ]
+}

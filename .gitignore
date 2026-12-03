@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# 密钥：绝不提交到仓库
+.env
+.env.local
+.env.*.local
+secrets.json
+
+# 知乎怎么说 / 避坑提醒的缓存
+.cache/

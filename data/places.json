@@ -1,0 +1,919 @@
+{
+  "_note": "澳门地点库。坐标为近似值，上线前请用地图逐个核对；mainStreet（主街、人流多、夜间照明较好）和 nightOk（适合傍晚后前往）需团队实地核实后维护。门票 null 表示未核实。餐厅不写营业时间和价格，以店家为准。",
+  "places": [
+    {
+      "id": "ruins-st-paul",
+      "name": {
+        "zh": "大三巴牌坊",
+        "en": "Ruins of St. Paul's"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1975,
+      "lng": 113.5409,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "quietTip": {
+        "zh": "上午 9 点前或傍晚后人较少",
+        "en": "Quieter before 9am or after dusk"
+      },
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "圣保禄教堂遗址前壁，澳门最有代表性的地标。",
+        "en": "The surviving façade of St. Paul's, Macau's best-known landmark."
+      }
+    },
+    {
+      "id": "mount-fortress",
+      "name": {
+        "zh": "大炮台与澳门博物馆",
+        "en": "Mount Fortress & Macao Museum"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1972,
+      "lng": 113.5422,
+      "kind": "museum",
+      "tags": [
+        "history",
+        "photo"
+      ],
+      "indoor": true,
+      "minutes": 70,
+      "quietTip": {
+        "zh": "就在大三巴旁边，先上炮台再看博物馆",
+        "en": "Right next to St. Paul's; fortress first, then the museum"
+      },
+      "mainStreet": true,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "俯瞰半岛的古炮台，博物馆讲澳门的中西交汇史。",
+        "en": "Old fortress overlooking the peninsula; the museum tells Macau's East-meets-West story."
+      }
+    },
+    {
+      "id": "na-tcha-temple",
+      "name": {
+        "zh": "哪吒庙与旧城墙遗址",
+        "en": "Na Tcha Temple & Old City Walls"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1978,
+      "lng": 113.5404,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "quiet"
+      ],
+      "indoor": false,
+      "minutes": 15,
+      "quietTip": {
+        "zh": "就在大三巴背后，游客常常错过",
+        "en": "Just behind St. Paul's and often missed"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "小巧的中式庙宇紧挨着天主教遗址，是澳门文化共存的缩影。",
+        "en": "A tiny Chinese temple beside a Catholic ruin — Macau's coexistence in one frame."
+      }
+    },
+    {
+      "id": "travessa-amor",
+      "name": {
+        "zh": "恋爱巷",
+        "en": "Travessa da Paixão"
+      },
+      "area": "peninsula-center",
+      "lat": 22.197,
+      "lng": 113.5405,
+      "kind": "street",
+      "tags": [
+        "photo",
+        "quiet"
+      ],
+      "indoor": false,
+      "minutes": 15,
+      "quietTip": {
+        "zh": "上午光线好、人少",
+        "en": "Best light and fewest people in the morning"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "粉色葡式小巷，拍照热门。",
+        "en": "A pastel Portuguese-style lane, popular for photos."
+      }
+    },
+    {
+      "id": "senado-square",
+      "name": {
+        "zh": "议事亭前地",
+        "en": "Senado Square"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1935,
+      "lng": 113.5394,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "photo",
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 30,
+      "quietTip": {
+        "zh": "清晨的波浪石子路最好拍",
+        "en": "The wave-patterned pavement is best photographed early"
+      },
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "澳门的城市客厅，四周是葡式建筑，晚上灯光也很好。",
+        "en": "Macau's living room, ringed by Portuguese buildings and well lit at night."
+      }
+    },
+    {
+      "id": "st-dominic",
+      "name": {
+        "zh": "玫瑰堂",
+        "en": "St. Dominic's Church"
+      },
+      "area": "peninsula-center",
+      "lat": 22.195,
+      "lng": 113.5403,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "photo"
+      ],
+      "indoor": true,
+      "minutes": 20,
+      "mainStreet": true,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "黄色外墙的巴洛克教堂，楼上有小型宗教艺术馆。",
+        "en": "A yellow baroque church with a small sacred-art museum upstairs."
+      }
+    },
+    {
+      "id": "lou-kau-mansion",
+      "name": {
+        "zh": "卢家大屋",
+        "en": "Lou Kau Mansion"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1953,
+      "lng": 113.5398,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "quiet"
+      ],
+      "indoor": true,
+      "minutes": 25,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "清末岭南大宅，中西合璧的装饰细节很多。",
+        "en": "A late-Qing Cantonese mansion full of East-West decorative detail."
+      }
+    },
+    {
+      "id": "felicidade-street",
+      "name": {
+        "zh": "福隆新街",
+        "en": "Rua da Felicidade"
+      },
+      "area": "peninsula-center",
+      "lat": 22.195,
+      "lng": 113.538,
+      "kind": "food",
+      "tags": [
+        "food",
+        "photo",
+        "history"
+      ],
+      "indoor": false,
+      "minutes": 60,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "红窗白墙的老街，现在是集中的美食街。",
+        "en": "An old red-shuttered street that is now a food strip."
+      }
+    },
+    {
+      "id": "lilau-square",
+      "name": {
+        "zh": "亚婆井前地",
+        "en": "Lilau Square"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1893,
+      "lng": 113.5362,
+      "kind": "street",
+      "tags": [
+        "quiet",
+        "history",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 20,
+      "quietTip": {
+        "zh": "游客少，适合慢慢走",
+        "en": "Few tourists; good for a slow wander"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "最早的葡人聚居地之一，很安静的小广场。",
+        "en": "One of the earliest Portuguese quarters; a quiet little square."
+      }
+    },
+    {
+      "id": "mandarins-house",
+      "name": {
+        "zh": "郑家大屋",
+        "en": "Mandarin's House"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1888,
+      "lng": 113.5365,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "quiet",
+        "photo"
+      ],
+      "indoor": true,
+      "minutes": 45,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "郑观应故居，院落层层递进，人比大三巴少很多。",
+        "en": "Zheng Guanying's family home — layered courtyards, far quieter than St. Paul's."
+      }
+    },
+    {
+      "id": "st-joseph-seminary",
+      "name": {
+        "zh": "岗顶前地与圣若瑟修院",
+        "en": "St. Augustine's Square & St. Joseph's Seminary"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1915,
+      "lng": 113.5378,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "quiet",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 35,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "岗顶剧院、圣奥斯定堂、何东图书馆都在附近，适合连着逛。",
+        "en": "Dom Pedro V Theatre, St. Augustine's Church and Sir Robert Ho Tung Library are all close by."
+      }
+    },
+    {
+      "id": "a-ma-temple",
+      "name": {
+        "zh": "妈阁庙",
+        "en": "A-Ma Temple"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1863,
+      "lng": 113.5306,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "quietTip": {
+        "zh": "早上香客多但游客少",
+        "en": "Mornings bring worshippers but fewer tourists"
+      },
+      "mainStreet": true,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "澳门最古老的庙宇之一，澳门的葡文名据说就来源于此。",
+        "en": "One of Macau's oldest temples, said to have given the city its name."
+      }
+    },
+    {
+      "id": "penha-hill",
+      "name": {
+        "zh": "西望洋山主教山小堂",
+        "en": "Penha Hill Chapel"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1855,
+      "lng": 113.536,
+      "kind": "sight",
+      "tags": [
+        "quiet",
+        "photo",
+        "nature"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "quietTip": {
+        "zh": "上山路较陡，白天去",
+        "en": "Steep climb; go in daylight"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "可以俯瞰南湾湖和西湾大桥，游客很少。",
+        "en": "Views over Nam Van Lake and the Sai Van Bridge, with very few visitors."
+      }
+    },
+    {
+      "id": "macau-tower",
+      "name": {
+        "zh": "澳门旅游塔",
+        "en": "Macau Tower"
+      },
+      "area": "peninsula-south",
+      "lat": 22.1797,
+      "lng": 113.5363,
+      "kind": "sight",
+      "tags": [
+        "photo",
+        "family"
+      ],
+      "indoor": true,
+      "minutes": 60,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "观光层看夜景，室内为主，雨天也能去。",
+        "en": "Observation deck for night views; mostly indoor, fine on rainy days."
+      }
+    },
+    {
+      "id": "tap-seac",
+      "name": {
+        "zh": "塔石广场",
+        "en": "Tap Seac Square"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1996,
+      "lng": 113.5465,
+      "kind": "sight",
+      "tags": [
+        "photo",
+        "quiet",
+        "history"
+      ],
+      "indoor": false,
+      "minutes": 25,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "本地人的广场，周边是一排葡式建筑，常有展览和活动。",
+        "en": "A locals' square lined with Portuguese buildings, often hosting events."
+      }
+    },
+    {
+      "id": "guia-lighthouse",
+      "name": {
+        "zh": "东望洋灯塔",
+        "en": "Guia Lighthouse"
+      },
+      "area": "peninsula-east",
+      "lat": 22.1965,
+      "lng": 113.5497,
+      "kind": "sight",
+      "tags": [
+        "history",
+        "quiet",
+        "nature",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 45,
+      "quietTip": {
+        "zh": "可以坐松山缆车上山",
+        "en": "Take the Guia Hill cable car up"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "远东最古老的现代灯塔，山上很安静。",
+        "en": "The oldest modern lighthouse on the China coast; peaceful hilltop."
+      }
+    },
+    {
+      "id": "art-museum",
+      "name": {
+        "zh": "澳门艺术博物馆",
+        "en": "Macao Museum of Art"
+      },
+      "area": "peninsula-east",
+      "lat": 22.1868,
+      "lng": 113.553,
+      "kind": "museum",
+      "tags": [
+        "quiet",
+        "history"
+      ],
+      "indoor": true,
+      "minutes": 60,
+      "mainStreet": true,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "室内、安静，适合雨天和下午休息。",
+        "en": "Indoor and calm — good for rainy days or a slow afternoon."
+      }
+    },
+    {
+      "id": "fishermans-wharf",
+      "name": {
+        "zh": "渔人码头",
+        "en": "Macau Fisherman's Wharf"
+      },
+      "area": "peninsula-east",
+      "lat": 22.191,
+      "lng": 113.558,
+      "kind": "sight",
+      "tags": [
+        "photo",
+        "family"
+      ],
+      "indoor": false,
+      "minutes": 50,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "主题建筑和海边步道，傍晚散步合适。",
+        "en": "Themed buildings and a waterfront walk, nice at dusk."
+      }
+    },
+    {
+      "id": "cunha-street",
+      "name": {
+        "zh": "官也街",
+        "en": "Rua do Cunha"
+      },
+      "area": "taipa",
+      "lat": 22.1532,
+      "lng": 113.5578,
+      "kind": "food",
+      "tags": [
+        "food",
+        "photo"
+      ],
+      "indoor": false,
+      "minutes": 60,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "氹仔旧城区的手信和小吃街。",
+        "en": "Taipa Village's snack and souvenir street."
+      }
+    },
+    {
+      "id": "taipa-houses",
+      "name": {
+        "zh": "龙环葡韵",
+        "en": "Taipa Houses"
+      },
+      "area": "taipa",
+      "lat": 22.1525,
+      "lng": 113.5595,
+      "kind": "sight",
+      "tags": [
+        "photo",
+        "history",
+        "quiet"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "五栋绿色葡式住宅，下午光线最好。",
+        "en": "Five mint-green Portuguese houses, best in afternoon light."
+      }
+    },
+    {
+      "id": "venetian",
+      "name": {
+        "zh": "威尼斯人度假村",
+        "en": "The Venetian Macao"
+      },
+      "area": "cotai",
+      "lat": 22.1475,
+      "lng": 113.56,
+      "kind": "casino-resort",
+      "tags": [
+        "family",
+        "photo"
+      ],
+      "indoor": true,
+      "minutes": 90,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "室内运河和购物中心，下雨天和夜晚都适合。",
+        "en": "Indoor canals and shopping; works on rainy days and at night."
+      }
+    },
+    {
+      "id": "coloane-village",
+      "name": {
+        "zh": "路环市区",
+        "en": "Coloane Village"
+      },
+      "area": "coloane",
+      "lat": 22.117,
+      "lng": 113.5503,
+      "kind": "street",
+      "tags": [
+        "quiet",
+        "food",
+        "history",
+        "relaxed"
+      ],
+      "indoor": false,
+      "minutes": 90,
+      "quietTip": {
+        "zh": "最适合想避开人群的旅客",
+        "en": "Ideal if you want to escape the crowds"
+      },
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "圣方济各圣堂、海边小街和葡挞老店，节奏很慢。",
+        "en": "St. Francis Xavier Chapel, seaside lanes and the original egg-tart bakery."
+      }
+    },
+    {
+      "id": "hac-sa-beach",
+      "name": {
+        "zh": "黑沙海滩",
+        "en": "Hac Sa Beach"
+      },
+      "area": "coloane",
+      "lat": 22.1175,
+      "lng": 113.5735,
+      "kind": "nature",
+      "tags": [
+        "nature",
+        "quiet",
+        "relaxed"
+      ],
+      "indoor": false,
+      "minutes": 60,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": 0,
+      "blurb": {
+        "zh": "黑色沙滩，适合放空半天。",
+        "en": "A black-sand beach for a slow half-day."
+      }
+    },
+    {
+      "id": "parisian-eiffel",
+      "name": {
+        "zh": "巴黎人铁塔",
+        "en": "The Parisian Eiffel Tower"
+      },
+      "area": "cotai",
+      "lat": 22.1446,
+      "lng": 113.5627,
+      "kind": "casino-resort",
+      "tags": [
+        "photo",
+        "family"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "按比例缩小的埃菲尔铁塔，晚上亮灯后是路氹最热门的拍照点。",
+        "en": "A half-scale Eiffel Tower replica; the most popular photo spot in Cotai once it lights up at night."
+      }
+    },
+    {
+      "id": "londoner",
+      "name": {
+        "zh": "澳门伦敦人",
+        "en": "The Londoner Macao"
+      },
+      "area": "cotai",
+      "lat": 22.1449,
+      "lng": 113.5652,
+      "kind": "casino-resort",
+      "tags": [
+        "photo",
+        "family"
+      ],
+      "indoor": true,
+      "minutes": 50,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "英伦风度假村，门口的大本钟和室内的英伦长廊是热门拍照点；和威尼斯人、巴黎人有室内通道相连。",
+        "en": "British-themed resort with a Big Ben replica and grand halls; linked indoors to the Venetian and Parisian."
+      }
+    },
+    {
+      "id": "wynn-palace",
+      "name": {
+        "zh": "永利皇宫观光缆车",
+        "en": "Wynn Palace SkyCab"
+      },
+      "area": "cotai",
+      "lat": 22.1437,
+      "lng": 113.5718,
+      "kind": "casino-resort",
+      "tags": [
+        "photo",
+        "family"
+      ],
+      "indoor": false,
+      "minutes": 40,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "免费观光缆车绕着表演湖走一圈，能看到音乐喷泉。",
+        "en": "A free cable-car ride around the performance lake with its musical fountain."
+      }
+    },
+    {
+      "id": "grand-lisboa",
+      "name": {
+        "zh": "新葡京与新马路",
+        "en": "Grand Lisboa & Avenida de Almeida Ribeiro"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1913,
+      "lng": 113.5432,
+      "kind": "street",
+      "tags": [
+        "photo",
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 45,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": 0,
+      "blurb": {
+        "zh": "莲花造型的新葡京是澳门地标，旁边的新马路一路通到议事亭前地。",
+        "en": "The lotus-shaped Grand Lisboa is a Macau landmark; Avenida de Almeida Ribeiro leads from here to Senado Square."
+      }
+    },
+    {
+      "id": "giant-panda",
+      "name": {
+        "zh": "澳门大熊猫馆",
+        "en": "Macao Giant Panda Pavilion"
+      },
+      "area": "coloane",
+      "lat": 22.1259,
+      "lng": 113.5578,
+      "kind": "nature",
+      "tags": [
+        "family",
+        "nature"
+      ],
+      "indoor": false,
+      "minutes": 60,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "在石排湾郊野公园里，带小朋友很受欢迎。",
+        "en": "In Seac Pai Van Park; a favourite with families."
+      }
+    },
+    {
+      "id": "margaret-egg-tart",
+      "name": {
+        "zh": "玛嘉烈蛋挞",
+        "en": "Margaret's Café e Nata"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1924,
+      "lng": 113.5418,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 30,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "新马路附近的老字号葡挞店，常在攻略里和安德鲁一起被比较。",
+        "en": "A long-standing egg-tart shop near Avenida de Almeida Ribeiro, often compared with Lord Stow's."
+      },
+      "snack": true
+    },
+    {
+      "id": "wong-chi-kei",
+      "name": {
+        "zh": "黄枝记",
+        "en": "Wong Chi Kei"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1937,
+      "lng": 113.5397,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": true,
+      "minutes": 50,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "就在议事亭前地，竹升面和云吞面是招牌。",
+        "en": "Right on Senado Square; known for bamboo-pole noodles and wonton noodles."
+      }
+    },
+    {
+      "id": "yee-shun",
+      "name": {
+        "zh": "义顺牛奶公司",
+        "en": "Yee Shun Milk Company"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1931,
+      "lng": 113.5402,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": true,
+      "minutes": 30,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "议事亭前地旁的双皮奶老店。",
+        "en": "A classic double-skin milk pudding shop by Senado Square."
+      },
+      "snack": true
+    },
+    {
+      "id": "cheong-kei",
+      "name": {
+        "zh": "祥记面家",
+        "en": "Cheong Kei Noodles"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1951,
+      "lng": 113.5381,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": true,
+      "minutes": 45,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "福隆新街的老面家，虾子捞面常被推荐。",
+        "en": "An old noodle house on Rua da Felicidade; its shrimp-roe noodles are often recommended."
+      }
+    },
+    {
+      "id": "chan-kwong-kei",
+      "name": {
+        "zh": "陈光记烧味",
+        "en": "Chan Kwong Kei Roast Meat"
+      },
+      "area": "peninsula-center",
+      "lat": 22.1919,
+      "lng": 113.5405,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": true,
+      "minutes": 45,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "新马路一带的烧味饭店，攻略里常见的平价选择。",
+        "en": "A roast-meat rice shop off the main avenue, a frequent budget pick in guides."
+      }
+    },
+    {
+      "id": "tai-lei-loi-kei",
+      "name": {
+        "zh": "大利来记猪扒包",
+        "en": "Tai Lei Loi Kei"
+      },
+      "area": "taipa",
+      "lat": 22.154,
+      "lng": 113.5571,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 30,
+      "mainStreet": true,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "氹仔旧城区的猪扒包老店，是很多人来澳门必吃的一样。",
+        "en": "Taipa Village's famous pork-chop bun shop — a must-try for many visitors."
+      },
+      "snack": true
+    },
+    {
+      "id": "mok-yi-kei",
+      "name": {
+        "zh": "莫义记",
+        "en": "Mok Yi Kei"
+      },
+      "area": "taipa",
+      "lat": 22.1533,
+      "lng": 113.5579,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 30,
+      "mainStreet": true,
+      "nightOk": true,
+      "ticket": null,
+      "blurb": {
+        "zh": "官也街上的甜品店，榴莲雪糕很有名。",
+        "en": "A dessert shop on Rua do Cunha, famous for durian ice cream."
+      },
+      "snack": true
+    },
+    {
+      "id": "lord-stows",
+      "name": {
+        "zh": "安德鲁饼店",
+        "en": "Lord Stow's Bakery"
+      },
+      "area": "coloane",
+      "lat": 22.1176,
+      "lng": 113.5509,
+      "kind": "food",
+      "tags": [
+        "food"
+      ],
+      "indoor": false,
+      "minutes": 30,
+      "mainStreet": false,
+      "nightOk": false,
+      "ticket": null,
+      "blurb": {
+        "zh": "葡挞的发源店之一，在路环市区，常和玛嘉烈一起被提到。",
+        "en": "One of the original egg-tart bakeries, in Coloane Village; often mentioned alongside Margaret's."
+      },
+      "snack": true
+    }
+  ]
+}

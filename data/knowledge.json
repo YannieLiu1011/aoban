@@ -1,0 +1,200 @@
+{
+  "_note": "团队整理的澳门资料，每条都附了出处和核对日期（checkedAt）。实时搜到官方网页时优先显示官方；这里是兜底。上线前请再按出处核一遍。",
+  "emergency": {
+    "verified": true,
+    "checkedAt": "2026-11-18",
+    "items": [
+      {
+        "label": {
+          "zh": "紧急求助（报警、火警、救护）",
+          "en": "Emergency (police, fire, ambulance)"
+        },
+        "number": "999"
+      },
+      {
+        "label": {
+          "zh": "紧急求助（漫游手机、英语接线）",
+          "en": "Emergency from roaming phones (English)"
+        },
+        "number": "112"
+      },
+      {
+        "label": {
+          "zh": "司法警察局（诈骗、盗窃）",
+          "en": "Judiciary Police (fraud, theft)"
+        },
+        "number": "993"
+      },
+      {
+        "label": {
+          "zh": "澳门旅游局 24 小时旅游热线",
+          "en": "MGTO 24-hour tourism hotline"
+        },
+        "number": "+853 2833 3000"
+      }
+    ],
+    "note": {
+      "zh": "用内地手机号漫游时，拨 110 可能接到内地警方，在澳门请直接拨 999。",
+      "en": "On a mainland roaming SIM, 110 may reach mainland police — dial 999 in Macao."
+    },
+    "sources": [
+      {
+        "title": "澳门新闻局：旅游局 24 小时旅游热线 2833 3000",
+        "url": "https://www.gcs.gov.mo/news/detail/en/N22HXF9son"
+      },
+      {
+        "title": "澳门公共安全与医疗指南（2026）",
+        "url": "https://citiesinsider.com/country/china/macao/public-safety/zh"
+      }
+    ]
+  },
+  "smoking": {
+    "verified": true,
+    "checkedAt": "2026-11-18",
+    "zh": "室内公共场所全面禁烟（机场和娱乐场里获许可的吸烟室除外），巴士站 10 米范围内也不能吸烟，电子烟同样禁止，违者罚款 1500 澳门元。2027 年 1 月 1 日起新修订的控烟法生效：医院、学校、幼儿园出入口 10 米内也禁烟，携带电子烟出入境最高罚 1 万澳门元。",
+    "en": "Smoking (including e-cigarettes) is banned in all indoor public places except licensed smoking rooms at the airport and casinos, and within 10 m of bus stops; the fine is MOP 1,500. From 1 Jan 2027 an amended law also bans smoking within 10 m of hospital, school and kindergarten entrances, and carrying e-cigarettes across the border can cost up to MOP 10,000.",
+    "url": "https://www.ssm.gov.mo",
+    "sources": [
+      {
+        "title": "中新网：澳门卫生局重申违法吸烟可罚 1500 澳门元",
+        "url": "https://www.chinanews.com.cn/dwq/2023/07-10/10040277.shtml"
+      },
+      {
+        "title": "光明网：澳门立法会通过修改控烟法（2026-07-22）",
+        "url": "https://m.gmw.cn/2026-07/22/content_1304536568.htm"
+      },
+      {
+        "title": "澳门卫生局",
+        "url": "https://www.ssm.gov.mo"
+      }
+    ],
+    "highlights": {
+      "zh": [
+        "室内公共场所禁烟",
+        "巴士站 10 米内禁烟",
+        "电子烟也算",
+        "罚款 1500 澳门元"
+      ],
+      "en": [
+        "No smoking indoors",
+        "None within 10 m of bus stops",
+        "E-cigs included",
+        "Fine MOP 1,500"
+      ]
+    }
+  },
+  "shuttle": {
+    "verified": true,
+    "zh": "关闸、横琴口岸、港珠澳大桥口岸、外港码头、氹仔码头都有开往各大酒店的免费穿梭巴士（发财车），不用买票，一般 5–20 分钟一班；多数线路晚上 8 点到 10 点半之间收班，横琴口岸方向收得最早。澳伴会按你的行程时间自动判断哪一程能坐、末班赶不赶得上。",
+    "en": "Free hotel shuttles run from the Border Gate, Hengqin Port, the HZMB port, and the Outer Harbour and Taipa ferry terminals — no ticket needed, usually every 5–20 min. Most lines stop between 8 and 10:30 pm, the Hengqin lines earliest. Aoban checks which legs of your plan can use one and whether you'll make the last bus.",
+    "hubs": [
+      {
+        "zh": "关闸",
+        "en": "Border Gate"
+      },
+      {
+        "zh": "港珠澳大桥澳门口岸",
+        "en": "HZMB Macau Port"
+      },
+      {
+        "zh": "外港码头",
+        "en": "Outer Harbour Ferry Terminal"
+      },
+      {
+        "zh": "氹仔码头",
+        "en": "Taipa Ferry Terminal"
+      }
+    ],
+    "checkedAt": "2026-11-18",
+    "sources": [
+      {
+        "title": "星岛头条：澳门酒店免费穿梭巴士攻略（2026-03-01）",
+        "url": "https://www.stheadline.com/zh-hans/travel/3548155/"
+      }
+    ],
+    "highlights": {
+      "zh": [
+        "免费，不用买票",
+        "5–20 分钟一班",
+        "晚 8 点–10 点半收班"
+      ],
+      "en": [
+        "Free, no ticket",
+        "Every 5–20 min",
+        "Last buses 8–10:30 pm"
+      ]
+    }
+  },
+  "typhoon": {
+    "verified": true,
+    "zh": "台风季大约是 5–10 月，出发前看澳门地球物理气象局发布的热带气旋信号。挂 8 号或以上信号时，户外景点、渡轮和部分公共交通可能暂停，澳伴会把户外行程换成室内。",
+    "en": "Typhoon season runs roughly May–October; check the tropical cyclone signal from SMG before heading out. At Signal 8 or above, outdoor sights, ferries and some transport may stop, and Aoban swaps outdoor stops for indoor ones.",
+    "url": "https://www.smg.gov.mo",
+    "checkedAt": "2026-11-18",
+    "sources": [
+      {
+        "title": "澳门地球物理气象局",
+        "url": "https://www.smg.gov.mo"
+      }
+    ],
+    "highlights": {
+      "zh": [
+        "台风季 5–10 月",
+        "8 号信号起停航停运",
+        "看气象局信号"
+      ],
+      "en": [
+        "Season May–Oct",
+        "Signal 8+: ferries & transport may stop",
+        "Check SMG signals"
+      ]
+    }
+  },
+  "money": {
+    "verified": true,
+    "checkedAt": "2026-11-18",
+    "zh": "法定货币是澳门元，与港币挂钩（100 港币约兑 103.2 澳门元），港币基本都收，但找零多是澳门元。大部分商户能用微信、支付宝；街边小摊和的士有时只收现金，带一点零钱。坐巴士用澳门通更便宜，支付宝可以直接给澳门通充值。",
+    "en": "The currency is the pataca, pegged to the HK dollar (HK$100 ≈ MOP 103.2). HK dollars are widely taken, but change usually comes in patacas. Most shops take WeChat Pay and Alipay; street stalls and taxis sometimes want cash. A Macau Pass card makes buses cheaper and can be topped up from Alipay.",
+    "sources": [
+      {
+        "title": "澳门货币与汇率指南（2026）",
+        "url": "https://citiesinsider.com/country/china/macao/currency-and-exchange/zh"
+      },
+      {
+        "title": "每日经济新闻：支付宝可充值澳门通（2025-09）",
+        "url": "https://www.itiger.com/news/2570833953"
+      }
+    ],
+    "highlights": {
+      "zh": [
+        "100 港币 ≈ 103.2 澳门元",
+        "微信、支付宝通用",
+        "小摊、的士备现金",
+        "澳门通坐巴士更便宜"
+      ],
+      "en": [
+        "HK$100 ≈ MOP 103.2",
+        "WeChat Pay & Alipay",
+        "Cash for stalls & taxis",
+        "Macau Pass for buses"
+      ]
+    }
+  },
+  "nightSafety": {
+    "verified": false,
+    "tips": [
+      {
+        "zh": "澳门半岛有不少小巷和斜坡夜间照明不足，晚上尽量走主街。",
+        "en": "Many lanes and slopes on the peninsula are poorly lit at night — stick to main streets."
+      },
+      {
+        "zh": "晚饭优先选位于主街、人多的餐厅。",
+        "en": "For dinner, prefer busy restaurants on main streets."
+      },
+      {
+        "zh": "出发前告诉朋友你的行程，遇到情况拨打 999。",
+        "en": "Share your plans with a friend; call 999 in an emergency."
+      }
+    ]
+  }
+}
