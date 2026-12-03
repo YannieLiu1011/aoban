@@ -519,10 +519,27 @@ export function curatedDays(setId: CuratedSetId, slots: number, islands: Island[
   const label = set.label;
   if (family) {
     const routes = setId === 'oldyoung' && slots >= 2 ? OLDYOUNG_TWO_DAYS : set.routes;
-    return routes
+    const out = routes
       .slice(0, slots)
       .map((r) => ({ title: `${label}｜${r.title}`, points: r.points.filter(inIslands), maps: r.map ? [r.map] : [] }))
       .filter((d) => sightCount(d.points) >= 2);
+    // 天数比这套路线多：用同属「家庭出行」的另外两套补上（带路线图），已经去过的景点不重复
+    const siblings: CuratedSetId[] = ({ kids: ['oldyoung', 'elder'], elder: ['oldyoung', 'kids'], oldyoung: ['elder', 'kids'] } as Record<string, CuratedSetId[]>)[setId];
+    const key = (p: CuratedPoint) => p.placeId ?? p.name.replace(/[（(].*$/, '').trim();
+    const seen = new Set(out.flatMap((d) => d.points.filter((p) => p.kind === 'sight').map(key)));
+    const usedMaps = new Set(out.flatMap((d) => d.maps));
+    for (const sid of siblings) {
+      if (out.length >= slots) break;
+      for (const r of CURATED_SETS[sid].routes) {
+        if (out.length >= slots || (r.map && usedMaps.has(r.map))) continue;
+        const pts = r.points.filter((p) => inIslands(p) && !(p.kind === 'sight' && seen.has(key(p))));
+        if (sightCount(pts) < 3) continue;
+        pts.filter((p) => p.kind === 'sight').forEach((p) => seen.add(key(p)));
+        if (r.map) usedMaps.add(r.map);
+        out.push({ title: `${CURATED_SETS[sid].label}｜${r.title}`, points: pts, maps: r.map ? [r.map] : [] });
+      }
+    }
+    return out;
   }
   let cands = set.routes.filter((r) => !islands.length || islands.includes(routeIsland(r)));
   // 没选区域、只玩一天：半岛 + 氹仔路氹（必去的都在这两处）

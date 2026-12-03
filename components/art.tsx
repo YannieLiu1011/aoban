@@ -314,16 +314,61 @@ export function Skyline({ className }: { className?: string }) {
 }
 
 // ───────────────────────── 助手头像 ─────────────────────────
-export function Mascot({ size = 32, inverse = false }: { size?: number; inverse?: boolean }) {
-  const bg = inverse ? '#fff' : BLUE;
+/**
+ * 澳伴 Logo：蓝底圆角方块，中间是白色的大三巴牌坊剪影，脚下是议事亭前地的波浪石子路，
+ * 右上角一弯月牙（澳门夜色 / 旅途陪伴）。inverse 时白底蓝图，用在深色背景上。
+ * maskable：去掉圆角、图形缩进安全区，给 PWA 图标用。
+ */
+export function Mascot({ size = 32, inverse = false, maskable = false }: { size?: number; inverse?: boolean; maskable?: boolean }) {
+  const id = inverse ? 'aoLogoI' : 'aoLogo';
   const fg = inverse ? BLUE : '#fff';
+  const hole = inverse ? '#fff' : '#1d55ad';
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden style={{ flex: 'none' }}>
-      <rect width="40" height="40" rx="10" fill={bg} />
-      <path d="M0 8a8 8 0 0 0 8-8M40 8a8 8 0 0 1-8-8M0 32a8 8 0 0 1 8 8M40 32a8 8 0 0 0-8 8" stroke={fg} strokeOpacity="0.45" fill="none" />
-      <text x="20" y="27" textAnchor="middle" fontSize="18" fontWeight="700" fill={fg} fontFamily="'PingFang SC','Microsoft YaHei',sans-serif">
-        澳
-      </text>
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden style={{ flex: 'none' }} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={inverse ? '#ffffff' : '#2f7be8'} />
+          <stop offset="1" stopColor={inverse ? '#e8effa' : '#123a7a'} />
+        </linearGradient>
+        <clipPath id={`${id}-clip`}>
+          <rect width="512" height="512" rx={maskable ? 0 : 116} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}-clip)`}>
+        <rect width="512" height="512" fill={`url(#${id}-bg)`} />
+        {/* 瓷砖角花 */}
+        <g fill="none" stroke={fg} strokeOpacity="0.22" strokeWidth="10">
+          <path d="M0 96a96 96 0 0 0 96-96M512 96a96 96 0 0 1-96-96" />
+          <path d="M0 52a52 52 0 0 0 52-52M512 52a52 52 0 0 1-52-52" />
+        </g>
+        {/* 月牙 */}
+        <path d="M398 96a46 46 0 1 0 34 74a38 38 0 1 1-34-74z" fill="#ffd36b" />
+        <g transform={maskable ? 'translate(256 262) scale(0.8) translate(-256 -262)' : undefined}>
+          {/* 大三巴牌坊：四层逐级收窄 + 山花 + 十字架 */}
+          <g fill={fg}>
+            <rect x="244" y="62" width="24" height="70" rx="5" />
+            <rect x="220" y="82" width="72" height="22" rx="5" />
+            <path d="M184 196 256 122 328 196Z" />
+            <rect x="176" y="190" width="160" height="56" rx="6" />
+            <rect x="150" y="240" width="212" height="66" rx="6" />
+            <rect x="122" y="300" width="268" height="96" rx="8" />
+            <rect x="96" y="392" width="320" height="18" rx="6" />
+          </g>
+          {/* 门洞和壁龛 */}
+          <g fill={hole}>
+            <path d="M236 396v-50a20 20 0 0 1 40 0v50z" />
+            <path d="M158 396v-38a15 15 0 0 1 30 0v38zM324 396v-38a15 15 0 0 1 30 0v38z" />
+            <path d="M190 296v-26a11 11 0 0 1 22 0v26zM245 296v-26a11 11 0 0 1 22 0v26zM300 296v-26a11 11 0 0 1 22 0v26z" />
+            <path d="M246 236v-20a10 10 0 0 1 20 0v20z" />
+            <circle cx="256" cy="170" r="11" />
+          </g>
+        </g>
+        {/* 议事亭前地波浪石子路 */}
+        <g fill="none" strokeLinecap="round" strokeWidth="16">
+          <path d="M-20 446c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 80-26 120 0" stroke={fg} strokeOpacity="0.9" />
+          <path d="M-20 488c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 80-26 120 0" stroke={fg} strokeOpacity="0.45" />
+        </g>
+      </g>
     </svg>
   );
 }

@@ -17,6 +17,35 @@ import { InsightButton, WarnChips } from './ZhihuInsight';
 /** 哪些卡片要显示「知乎怎么说」和避坑：真正的地点和餐厅（不含口岸、订单、追星路线里的接驳路段） */
 const askable = (s: PlanStop) => !s.port && !s.fixed && !s.idol?.pass && !/^(从|回到)/.test(s.name.zh);
 
+const ISLAND_OF: Record<string, 'peninsula' | 'taipa' | 'coloane'> = {
+  'peninsula-center': 'peninsula',
+  'peninsula-south': 'peninsula',
+  'peninsula-east': 'peninsula',
+  taipa: 'taipa',
+  cotai: 'taipa',
+  coloane: 'coloane',
+};
+const ISLAND_SHORT = { peninsula: { zh: '半岛', en: 'Peninsula' }, taipa: { zh: '氹仔', en: 'Taipa' }, coloane: { zh: '路环', en: 'Coloane' } };
+/** 当天按顺序去了哪几个岛，例如「半岛 → 氹仔」 */
+function dayIslands(stops: PlanStop[], lang: Lang): string {
+  const seq: string[] = [];
+  for (const s of stops) {
+    const area = s.area ?? (s.placeId ? placeById(s.placeId)?.area : undefined);
+    const isl = area && ISLAND_OF[area];
+    if (isl && seq[seq.length - 1] !== isl) seq.push(isl);
+  }
+  const uniq = seq.filter((x, i) => seq.indexOf(x) === i);
+  return uniq.map((x) => ISLAND_SHORT[x as keyof typeof ISLAND_SHORT][lang]).join(' → ');
+}
+const countStops = (stops: PlanStop[]) => stops.filter((s) => !s.meal && !s.port && !s.fixed).length;
+/** 「家庭出行 · 带老人｜带老人慢游线（少爬坡…）」→ 主标题 + 副标题 */
+function dayTitle(title: string): { main: string; sub: string } {
+  const [a, ...rest] = title.split('｜');
+  if (!rest.length) return { main: a, sub: '' };
+  const r = rest.join('｜');
+  const m = r.match(/^(.*?)[（(](.*)[）)]$/);
+  return m ? { main: m[1].trim(), sub: `${a.trim()} · ${m[2].trim()}` } : { main: r.trim(), sub: a.trim() };
+}
 
 export default function PlanTab(props: {
   t: Dict;
@@ -95,41 +124,12 @@ export default function PlanTab(props: {
     updateStops(stops);
   };
 
-  const firstPlace = (dayIdx: number) => plan.days[dayIdx].stops.find((s) => s.placeId);
 
   return (
     <>
       <div className="plan-head">
-        <div>
-          <h1 className="page-title">{t.tabPlan}</h1>
-          <p className="page-sub" style={{ margin: 0 }}>
-            {lang === 'en' ? `${plan.days.length} days in Macau` : `澳门 ${plan.days.length} 天`}
-          </p>
-        </div>
-        <div className="row">
-          {props.onAnswer && (
-            <button className="btn small zh-answer" onClick={props.onAnswer}>
-              {t.answerBtn}
-            </button>
-          )}
-          <button className="btn small ghost" disabled={Boolean(busy)} onClick={props.onImportFavorites}>
-            {t.importFav}
-          </button>
-          <button className="btn small ghost" disabled={Boolean(busy)} onClick={() => fileRef.current?.click()}>
-            {busy === 'pdf' ? <span className="spin" /> : t.importPdf}
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/pdf"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) props.onImportPdf(f);
-              e.target.value = '';
-            }}
-          />
-        </div>
+        <h1 className="page-title">{t.tabPlan}</h1>
+        <span className="plan-count">{lang === 'en' ? `${plan.days.length} days in Macau` : `澳门 ${plan.days.length} 天`}</span>
       </div>
 
       {plan.offline ? (
@@ -137,49 +137,101 @@ export default function PlanTab(props: {
       ) : plan.curated ? (
         <div className="plan-banner">🗺️ {t.curatedBanner(plan.curated)}</div>
       ) : null}
+
+      {/* 功能区：四个入口排成 2×2，图标 + 名称 + 一句话说明 */}
+      <section className="tools" aria-label={t.toolsTitle}>
+        {props.onAnswer && (
+          <button className="tool zh" onClick={props.onAnswer}>
+            <span className="tool-ic">知</span>
+            <span className="tool-tx">
+              <b>{t.answerBtn}</b>
+              <small>{t.toolAnswerSub}</small>
+            </span>
+          </button>
+        )}
+        <button className="tool" disabled={Boolean(busy)} onClick={props.onImportFavorites}>
+          <span className="tool-ic">📚</span>
+          <span className="tool-tx">
+            <b>{t.importFav}</b>
+            <small>{t.toolFavSub}</small>
+          </span>
+        </button>
+        <button className="tool" disabled={Boolean(busy)} onClick={() => fileRef.current?.click()}>
+          <span className="tool-ic">{busy === 'pdf' ? <span className="spin" /> : '🧾'}</span>
+          <span className="tool-tx">
+            <b>{t.importPdf}</b>
+            <small>{t.toolPdfSub}</small>
+          </span>
+        </button>
+        <button className="tool" onClick={props.onEditPrefs}>
+          <span className="tool-ic">🎯</span>
+          <span className="tool-tx">
+            <b>{t.prefsEdit}</b>
+            <small>{t.toolPrefsSub}</small>
+          </span>
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/pdf"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) props.onImportPdf(f);
+            e.target.value = '';
+          }}
+        />
+      </section>
+
       <button className="prefs-bar" onClick={props.onEditPrefs} aria-label={t.prefsEdit}>
+        <span className="prefs-label">{t.myPrefs}</span>
         <span className="prefs-tags">
           {props.prefs.tags.length ? orderedTags(props.prefs.tags).map((tag) => <span key={tag} className="badge experience">{t.tags[tag]}</span>) : <span className="muted">{t.prefsNone}</span>}
-          {props.prefs.budget && <span className="badge">{`${t.budgetTitle}：${t.budgetOpts[props.prefs.budget]}`}</span>}
+          {props.prefs.budget && <span className="badge">{t.budgetOpts[props.prefs.budget]}</span>}
           {props.prefs.islands?.map((i) => <span key={i} className="badge">{t.islandNames[i]}</span>)}
-          {props.prefs.startPort && <span className="badge">{`${t.startShort}：${portById(props.prefs.startPort)?.name[lang]}`}</span>}
-          {props.prefs.endPort && <span className="badge">{`${t.endShort}：${portById(props.prefs.endPort)?.name[lang]}`}</span>}
+          {props.prefs.startPort && <span className="badge">{`${t.startShort}·${portById(props.prefs.startPort)?.name[lang]}`}</span>}
+          {props.prefs.endPort && <span className="badge">{`${t.endShort}·${portById(props.prefs.endPort)?.name[lang]}`}</span>}
         </span>
-        <span className="prefs-edit">{t.prefsEdit}</span>
+        <span className="prefs-edit" aria-hidden>›</span>
       </button>
 
-      <div className="daytabs" role="tablist">
-        {plan.days.map((x, i) => {
-          const fp = firstPlace(i);
-          return (
-            <button key={x.id} role="tab" aria-selected={i === d} className={i === d ? 'active' : ''} onClick={() => setDay(i)}>
-              <PlaceCover placeId={fp?.placeId} area={fp?.placeId ? placeById(fp.placeId)?.area : undefined} label="" />
-              <span>
-                <b>{t.dayN(i + 1)}</b>
-                <small>{L(x.title)}</small>
-              </span>
-            </button>
-          );
-        })}
+      {/* 天数切换：等宽分段，每格只放「第 N 天 + 去哪几个岛」，长标题放到下面的路线卡里 */}
+      <div className={`daytabs n${Math.min(plan.days.length, 4)}`} role="tablist">
+        {plan.days.map((x, i) => (
+          <button key={x.id} role="tab" aria-selected={i === d} className={i === d ? 'active' : ''} onClick={() => setDay(i)}>
+            <b>{t.dayN(i + 1)}</b>
+            <small>{dayIslands(x.stops, lang) || t.stopsN(countStops(x.stops))}</small>
+          </button>
+        ))}
       </div>
 
       <div className="plan-grid">
         <div>
-          {!!current.mapImages?.length && (
-            <details className="map-box route-img" open>
-              <summary>{t.curatedMaps(current.mapImages.length)}</summary>
-              {current.mapImages.map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={`${L(current.title)} · ${t.idolMap}`} loading="lazy" />
-              ))}
-            </details>
-          )}
-          {current.mapImage && (
-            <details className="map-box route-img" open>
-              <summary>{t.routeMapBtn}</summary>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={current.mapImage} alt={`${L(current.title)} · ${t.idolMap}`} loading="lazy" />
-            </details>
+          <section className="day-hero">
+            <span className="day-kicker">{t.dayOverview}</span>
+            <h2>{dayTitle(L(current.title)).main}</h2>
+            {dayTitle(L(current.title)).sub && <p>{dayTitle(L(current.title)).sub}</p>}
+            <div className="day-meta">
+              <span>📍 {t.stopsN(n)}</span>
+              {dayIslands(current.stops, lang) && <span>🧭 {dayIslands(current.stops, lang)}</span>}
+            </div>
+          </section>
+
+          {(!!current.mapImages?.length || current.mapImage) && (
+            <section className="route-gallery">
+              <h3>
+                🗺️ {t.mapsTitle}
+                <small>{t.mapTapHint}</small>
+              </h3>
+              <div className={`route-imgs ${(current.mapImages?.length ?? 0) + (current.mapImage ? 1 : 0) > 1 ? 'multi' : ''}`}>
+                {[...(current.mapImages ?? []), ...(current.mapImage ? [current.mapImage] : [])].map((src, k) => (
+                  <a key={src} href={src} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`${L(current.title)} · ${t.idolMap} ${k + 1}`} loading={k ? 'lazy' : 'eager'} />
+                  </a>
+                ))}
+              </div>
+            </section>
           )}
           <details className="map-box">
             <summary>{lang === 'en' ? 'Show route map' : '查看当天路线示意图'}</summary>
@@ -190,9 +242,11 @@ export default function PlanTab(props: {
             <div className="day-advice">
               <b>🚕 {t.dayAdvice}</b>
               <ul>
-                {current.advice.map((a, k) => (
-                  <li key={k}>{L(a)}</li>
-                ))}
+                {current.advice.map((a, k) => {
+                  const txt = L(a);
+                  const m = txt.match(/^(.{2,14}?)[：:](.+)$/);
+                  return <li key={k}>{m ? <><b>{m[1].replace(/小提示$/, '')}</b>：{m[2]}</> : txt}</li>;
+                })}
               </ul>
             </div>
           )}
@@ -202,7 +256,7 @@ export default function PlanTab(props: {
               const night = s.start >= '18:30';
               const place = s.placeId ? placeById(s.placeId) : undefined;
               return (
-                <div key={s.id} className={`stop ${s.meal ? 'meal' : ''} ${night ? 'night' : ''} ${s.fixed ? 'fixed' : ''}`}>
+                <div key={s.id} className={`stop ${s.meal ? 'meal' : ''} ${night ? 'night' : ''} ${s.fixed ? 'fixed' : ''} ${s.port ? 'port' : ''}`}>
                   {s.transport && <LegLine t={t} lang={lang} transport={s.transport} onShuttleInfo={props.onShuttleInfo} />}
                   <div className="stop-row">
                     <article className="stop-card">

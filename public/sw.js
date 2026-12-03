@@ -4,7 +4,7 @@
  * - 静态资源（脚本、样式、图标、照片）：先用缓存，没有再下载。
  * - 接口（/api/）不缓存。计划本存在浏览器本地，断网也能看。
  */
-const CACHE = 'aoban-v2';
+const CACHE = 'aoban-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
