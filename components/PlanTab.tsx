@@ -5,6 +5,7 @@ import type { Dict } from '@/lib/i18n';
 import { placeById } from '@/lib/places';
 import { portById } from '@/lib/places';
 import type { Lang, Plan, PlanStop, Preferences } from '@/lib/types';
+import { isArrived, mapMatches } from '@/lib/types';
 import LegLine from './LegLine';
 import { feedbackFor } from '@/lib/feedback';
 import { MacauMap, PlaceCover, TileArt, type MapPin } from './art';
@@ -109,10 +110,21 @@ export default function PlanTab(props: {
   // 编号只给真正的地点（不含用餐、订单、追星路线里的接驳路段），和示意图上的图钉一一对应
   let n = 0;
   const numbered = current.stops.map((s) => (s.placeId || (s.idol && !s.idol.pass) || (s.curated && !s.meal && s.lat !== undefined) ? ++n : 0));
+  // 自动生成路线图用：景点编号、用餐标「餐」、口岸标「起 / 终」
   const pins: MapPin[] = current.stops
-    .map((s, i) => ({ s, n: numbered[i] }))
-    .filter(({ s, n }) => n > 0 && s.lat !== undefined && s.lng !== undefined)
-    .map(({ s, n }) => ({ n, lat: s.lat!, lng: s.lng!, name: L(s.name), night: s.start >= '18:30' }));
+    .map((s, i) => ({ s, i, n: numbered[i] }))
+    .filter(({ s, n }) => (n > 0 || s.port || s.meal) && s.lat !== undefined && s.lng !== undefined)
+    .map(({ s, i, n }) => ({
+      n,
+      lat: s.lat!,
+      lng: s.lng!,
+      name: s.port ? L(s.name).replace(/^(从|回到)|出发$/g, '') : L(s.name).replace(/^(午餐|晚餐|早餐|小吃|傍晚|晚上)(（可选）)?\s*[：:·]\s*/, ''),
+      night: s.start >= '18:30',
+      port: s.port ? (i === 0 ? 'start' : 'end') : undefined,
+      meal: !s.port && n === 0 && Boolean(s.meal),
+    }));
+  const exactMap = mapMatches(current);
+  const mapSrcs = exactMap ? [...(current.mapImages ?? []), ...(current.mapImage ? [current.mapImage] : [])] : [];
 
   const updateStops = (stops: PlanStop[], recompute = true) =>
     props.onEdit({ ...plan, days: plan.days.map((x, i) => (i === d ? { ...x, stops } : x)) }, recompute);
@@ -195,6 +207,32 @@ export default function PlanTab(props: {
         <span className="prefs-edit" aria-hidden>›</span>
       </button>
 
+      {/* 出行清单：放在顶部，折叠成一行进度，点开勾选 */}
+      <details className="checklist-card">
+        <summary>
+          <span className="cl-ic" aria-hidden>🎒</span>
+          <span className="cl-tx">
+            <b>{t.checklist}</b>
+            <small>{t.checklistProgress(plan.checklist.filter((c) => c.done).length, plan.checklist.length)}</small>
+          </span>
+          <span className="cl-bar" aria-hidden>
+            <i style={{ width: `${plan.checklist.length ? Math.round((plan.checklist.filter((c) => c.done).length / plan.checklist.length) * 100) : 0}%` }} />
+          </span>
+        </summary>
+        <div className="cl-items">
+          {plan.checklist.map((c) => (
+            <label key={c.id} className={`check ${c.done ? 'done' : ''}`}>
+              <input
+                type="checkbox"
+                checked={c.done}
+                onChange={() => props.onEdit({ ...plan, checklist: plan.checklist.map((x) => (x.id === c.id ? { ...x, done: !x.done } : x)) }, false)}
+              />
+              <span>{L(c.text)}</span>
+            </label>
+          ))}
+        </div>
+      </details>
+
       {/* 天数切换：等宽分段，每格只放「第 N 天 + 去哪几个岛」，长标题放到下面的路线卡里 */}
       <div className={`daytabs n${Math.min(plan.days.length, 4)}`} role="tablist">
         {plan.days.map((x, i) => (
@@ -217,14 +255,14 @@ export default function PlanTab(props: {
             </div>
           </section>
 
-          {(!!current.mapImages?.length || current.mapImage) && (
+          {mapSrcs.length > 0 ? (
             <section className="route-gallery">
               <h3>
                 🗺️ {t.mapsTitle}
                 <small>{t.mapTapHint}</small>
               </h3>
-              <div className={`route-imgs ${(current.mapImages?.length ?? 0) + (current.mapImage ? 1 : 0) > 1 ? 'multi' : ''}`}>
-                {[...(current.mapImages ?? []), ...(current.mapImage ? [current.mapImage] : [])].map((src, k) => (
+              <div className={`route-imgs ${mapSrcs.length > 1 ? 'multi' : ''}`}>
+                {mapSrcs.map((src, k) => (
                   <a key={src} href={src} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt={`${L(current.title)} · ${t.idolMap} ${k + 1}`} loading={k ? 'lazy' : 'eager'} />
@@ -232,11 +270,27 @@ export default function PlanTab(props: {
                 ))}
               </div>
             </section>
+          ) : (
+            pins.length > 0 && (
+              <section className="route-gallery gen">
+                <h3>
+                  🧭 {t.genMapTitle}
+                  <small>{t.genMapSub}</small>
+                </h3>
+                <div className="gen-map">
+                  <MacauMap pins={pins} lang={lang} />
+                </div>
+                <ol className="gen-legend">
+                  {pins.map((p, k) => (
+                    <li key={k} className={p.port ? `port ${p.port}` : p.meal ? 'meal' : p.night ? 'night' : ''}>
+                      <span className="dot">{p.port ? (p.port === 'start' ? (lang === 'en' ? 'S' : '起') : lang === 'en' ? 'E' : '终') : p.meal ? (lang === 'en' ? '🍴' : '餐') : p.n}</span>
+                      <span className="nm">{p.name}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
           )}
-          <details className="map-box">
-            <summary>{lang === 'en' ? 'Show route map' : '查看当天路线示意图'}</summary>
-            <MacauMap pins={pins} lang={lang} />
-          </details>
 
           {!!current.advice?.length && (
             <div className="day-advice">
@@ -304,10 +358,10 @@ export default function PlanTab(props: {
                             onChange={(e) => updateStops(current.stops.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)), false)}
                           />
                         )}
-                        {s.arrivedAt && (
+                        {isArrived(s) && (
                           <div className="fb">
                             <div className="fb-head">
-                              <b>✓ {t.arrivedAtLabel(s.arrivedAt)}</b> {t.fbPrompt}
+                              <b>✓ {t.arrivedDone}</b> {t.fbPrompt}
                             </div>
                             <div className="fb-chips">
                               {feedbackFor(s).map((f) => {
@@ -339,7 +393,11 @@ export default function PlanTab(props: {
                               {t.navigate}
                             </button>
                           )}
-                          {!s.fixed && <button onClick={() => props.onArrive(d, s.id)}>{t.arrived}</button>}
+                          {!s.fixed && (
+                            <button className={isArrived(s) ? 'done' : ''} aria-pressed={isArrived(s)} onClick={() => props.onArrive(d, s.id)}>
+                              {isArrived(s) ? `✓ ${t.arrivedDone}` : t.arrived}
+                            </button>
+                          )}
                           <button onClick={() => move(i, -1)} disabled={i === 0} aria-label={`${t.moveUp} ${L(s.name)}`}>
                             ↑ {t.moveUp}
                           </button>
@@ -366,21 +424,6 @@ export default function PlanTab(props: {
           </div>
         </div>
 
-        <aside className="plan-aside">
-          <h2 className="section-title">{t.checklist}</h2>
-          <div className="card">
-            {plan.checklist.map((c) => (
-              <label key={c.id} className={`check ${c.done ? 'done' : ''}`}>
-                <input
-                  type="checkbox"
-                  checked={c.done}
-                  onChange={() => props.onEdit({ ...plan, checklist: plan.checklist.map((x) => (x.id === c.id ? { ...x, done: !x.done } : x)) }, false)}
-                />
-                <span>{L(c.text)}</span>
-              </label>
-            ))}
-          </div>
-        </aside>
       </div>
     </>
   );

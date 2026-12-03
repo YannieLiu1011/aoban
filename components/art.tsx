@@ -412,13 +412,37 @@ export interface MapPin {
   lng: number;
   name: string;
   night?: boolean;
+  /** 口岸：起点 / 终点用不同的标记 */
+  port?: 'start' | 'end';
+  /** 用餐点：黄色「餐」 */
+  meal?: boolean;
 }
 
+/** 折线变平滑曲线（Catmull-Rom → 三次贝塞尔） */
+function smooth(pts: { x: number; y: number }[]): string {
+  if (pts.length < 2) return '';
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+/**
+ * 澳门路线图（自动生成）：海面 + 三个岛 + 大桥，按顺序连成平滑路线、带方向箭头，
+ * 图钉编号和地点名放在不重叠的位置；放不下的名字由图下方的列表补上。
+ */
 export function MacauMap({ pins, lang, className }: { pins: MapPin[]; lang: 'zh' | 'en'; className?: string }) {
   const pts = pins.map((p) => ({ ...p, xy: px(p.lat, p.lng) }));
-  const route = pts.map((p) => p.xy.join(',')).join(' ');
 
-  // 自动取景：把当天的地点框进画面，保持 3:4 竖幅比例，最小范围约等于半岛大小
+  // 自动取景：把当天的地点框进画面，保持 4:5 竖幅
+  const RATIO = 0.8;
   let vx = 0;
   let vy = 0;
   let vw = W;
@@ -428,16 +452,16 @@ export function MacauMap({ pins, lang, className }: { pins: MapPin[]; lang: 'zh'
     const ys = pts.map((p) => p.xy[1]);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
     const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    vw = Math.max(Math.max(...xs) - Math.min(...xs) + 70, (Math.max(...ys) - Math.min(...ys) + 70) * 0.75, 100);
+    vw = Math.max((Math.max(...xs) - Math.min(...xs)) * 1.35 + 40, ((Math.max(...ys) - Math.min(...ys)) * 1.3 + 36) * RATIO, 64);
     vw = Math.min(vw, W);
-    vh = Math.min(vw / 0.75, H);
+    vh = Math.min(vw / RATIO, H);
     vx = Math.min(Math.max(cx - vw / 2, 0), W - vw);
     vy = Math.min(Math.max(cy - vh / 2, 0), H - vh);
   }
-  const k = vw / W; // 放大后让图钉和文字保持原来的大小
+  const k = vw / 200; // 让图钉和文字在任何缩放下都差不多大
 
-  // 图钉防重叠：和已放好的图钉太近时，绕原位置转着圈往外挪，并画一条引线指回原位
-  const R = 10 * k;
+  // 图钉防重叠
+  const R = 7.5 * k;
   const placed: { x: number; y: number }[] = [];
   const shown = pts.map((p) => {
     let [x, y] = p.xy;
@@ -450,54 +474,127 @@ export function MacauMap({ pins, lang, className }: { pins: MapPin[]; lang: 'zh'
     placed.push({ x, y });
     return { ...p, x, y };
   });
+
+  // 地点名：依次试右、左、上、下四个位置，和已放的名字、图钉都不重叠才放
+  const FS = 7.2 * k;
+  const boxes: { x: number; y: number; w: number; h: number }[] = shown.map((p) => ({ x: p.x - R, y: p.y - R, w: R * 2, h: R * 2 }));
+  const hit = (b: { x: number; y: number; w: number; h: number }) =>
+    b.x < vx + 2 * k || b.y < vy + 2 * k || b.x + b.w > vx + vw - 2 * k || b.y + b.h > vy + vh - 14 * k || boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  const labels = shown.map((p) => {
+    const name = p.name.length > 9 ? `${p.name.slice(0, 8)}…` : p.name;
+    const w = [...name].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : 0.56), 0) * FS + 6 * k;
+    const h = FS + 5 * k;
+    const opts = [
+      { x: p.x + R + 2 * k, y: p.y - h / 2 },
+      { x: p.x - R - 2 * k - w, y: p.y - h / 2 },
+      { x: p.x - w / 2, y: p.y - R - 2 * k - h },
+      { x: p.x - w / 2, y: p.y + R + 2 * k },
+    ];
+    const b = opts.map((o) => ({ ...o, w, h })).find((o) => !hit(o));
+    if (b) boxes.push(b);
+    return b ? { ...b, name } : null;
+  });
+
   const show = (i: (typeof ISLANDS)[number]) => {
     const [x, y] = px(...i.label);
     return x > vx && x < vx + vw && y > vy && y < vy + vh;
   };
+  const line = shown.map((p) => ({ x: p.x, y: p.y }));
+  const path = smooth(line);
+  const mids = line.slice(1).map((b, i) => {
+    const a = line[i];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, ang: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, len: Math.hypot(b.x - a.x, b.y - a.y) };
+  });
+  const bridge = (a: [number, number], b: [number, number]) => {
+    const [x1, y1] = px(...a);
+    const [x2, y2] = px(...b);
+    return <line x1={x1} y1={y1} x2={x2} y2={y2} />;
+  };
 
   return (
-    <svg viewBox={`${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`} className={className} role="img" aria-label={lang === 'en' ? 'Route sketch map of Macau' : '澳门路线示意图'}>
-      <rect x={vx} y={vy} width={vw} height={vh} fill="#EAF2FB" />
-      <g stroke={BLUE} strokeOpacity="0.12" fill="none" strokeWidth={k}>
-        {[30, 60, 100, 140, 185, 230, 275, 320, 360, 400].map((y) => (
-          <path key={y} d={`M0 ${y}q16-6 32 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0`} />
+    <svg viewBox={`${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`} className={className} role="img" aria-label={lang === 'en' ? 'Route map of Macau' : '澳门路线图'}>
+      <defs>
+        <linearGradient id="mmSea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#dcebfb" />
+          <stop offset="1" stopColor="#c7ddf6" />
+        </linearGradient>
+        <linearGradient id="mmRoute" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2f7be8" />
+          <stop offset="1" stopColor="#123a7a" />
+        </linearGradient>
+        <filter id="mmShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy={1.2 * k} stdDeviation={1.6 * k} floodColor="#123a7a" floodOpacity="0.18" />
+        </filter>
+      </defs>
+      <rect x={vx} y={vy} width={vw} height={vh} fill="url(#mmSea)" />
+      <g stroke="#fff" strokeOpacity="0.55" fill="none" strokeWidth={0.8 * k} strokeLinecap="round">
+        {[20, 55, 95, 135, 175, 215, 255, 295, 335, 375, 415].map((y, i) => (
+          <path key={y} d={`M${(i % 2) * 14 - 20} ${y}q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0`} />
         ))}
       </g>
-      <g stroke={BLUE} strokeOpacity="0.35" strokeWidth={1.5 * k} strokeDasharray={`${3 * k} ${3 * k}`}>
-        <line x1={px(22.184, 113.545)[0]} y1={px(22.184, 113.545)[1]} x2={px(22.161, 113.55)[0]} y2={px(22.161, 113.55)[1]} />
-        <line x1={px(22.187, 113.553)[0]} y1={px(22.187, 113.553)[1]} x2={px(22.165, 113.556)[0]} y2={px(22.165, 113.556)[1]} />
-        <line x1={px(22.19, 113.56)[0]} y1={px(22.19, 113.56)[1]} x2={px(22.168, 113.566)[0]} y2={px(22.168, 113.566)[1]} />
+      {/* 三座跨海大桥 */}
+      <g stroke="#9fb6d6" strokeWidth={2.4 * k} strokeLinecap="round">
+        {bridge([22.184, 113.545], [22.161, 113.55])}
+        {bridge([22.187, 113.553], [22.165, 113.556])}
+        {bridge([22.19, 113.56], [22.168, 113.566])}
       </g>
-      {ISLANDS.map((i) => (
-        <g key={i.name.zh}>
-          <polygon points={poly(i.pts)} fill="#FFFFFF" stroke={BLUE} strokeOpacity="0.55" strokeWidth={1.5 * k} strokeLinejoin="round" />
-          {show(i) && (
-            <text x={px(...i.label)[0]} y={px(...i.label)[1]} fontSize={11 * k} fill={BLUE} fillOpacity="0.7" textAnchor="middle">
-              {i.name[lang]}
-            </text>
-          )}
-        </g>
-      ))}
-      {pts.length > 1 && (
-        <polyline points={route} fill="none" stroke="#C8372D" strokeWidth={2 * k} strokeDasharray={`${5 * k} ${4 * k}`} strokeLinejoin="round" />
-      )}
-      {shown.map((p) => (
-        <g key={`${p.n}-${p.name}`}>
-          <title>{`${p.n}. ${p.name}`}</title>
-          {(p.x !== p.xy[0] || p.y !== p.xy[1]) && (
-            <>
-              <line x1={p.xy[0]} y1={p.xy[1]} x2={p.x} y2={p.y} stroke={INK} strokeOpacity="0.5" strokeWidth={k} />
-              <circle cx={p.xy[0]} cy={p.xy[1]} r={2 * k} fill={INK} />
-            </>
-          )}
-          <circle cx={p.x} cy={p.y} r={R} fill={p.night ? INK : BLUE} stroke="#fff" strokeWidth={2 * k} />
-          <text x={p.x} y={p.y + 4 * k} fontSize={11 * k} fontWeight="700" fill="#fff" textAnchor="middle">
-            {p.n}
+      <g filter="url(#mmShadow)">
+        {ISLANDS.map((i) => (
+          <polygon key={i.name.zh} points={poly(i.pts)} fill="#f8f6ef" stroke="#f8f6ef" strokeWidth={6 * k} strokeLinejoin="round" />
+        ))}
+      </g>
+      {ISLANDS.map((i) =>
+        show(i) ? (
+          <text key={i.name.zh} x={px(...i.label)[0]} y={px(...i.label)[1]} fontSize={8 * k} fontWeight="700" letterSpacing={0.6 * k} fill="#8aa0bf" textAnchor="middle">
+            {i.name[lang]}
           </text>
-        </g>
-      ))}
-      <text x={vx + vw - 8 * k} y={vy + vh - 8 * k} fontSize={10 * k} fill={INK} fillOpacity="0.5" textAnchor="end">
-        {lang === 'en' ? 'Sketch, not to scale' : '示意图，非实际比例'}
+        ) : null,
+      )}
+      {line.length > 1 && (
+        <>
+          <path d={path} fill="none" stroke="#fff" strokeWidth={5.5 * k} strokeLinecap="round" strokeLinejoin="round" />
+          <path d={path} fill="none" stroke="url(#mmRoute)" strokeWidth={3 * k} strokeLinecap="round" strokeLinejoin="round" />
+          {mids
+            .filter((m) => m.len > R * 3.2)
+            .map((m, i) => (
+              <path key={i} d={`M${-2.2 * k} ${-2.4 * k}L${2.4 * k} 0L${-2.2 * k} ${2.4 * k}`} transform={`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) rotate(${m.ang.toFixed(0)})`} fill="none" stroke="#fff" strokeWidth={1.3 * k} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+        </>
+      )}
+      {shown.map((p, i) => {
+        const lb = labels[i];
+        return (
+          <g key={`${p.n}-${p.name}-${i}`}>
+            <title>{`${p.n || ''} ${p.name}`}</title>
+            {(p.x !== p.xy[0] || p.y !== p.xy[1]) && <line x1={p.xy[0]} y1={p.xy[1]} x2={p.x} y2={p.y} stroke={INK} strokeOpacity="0.4" strokeWidth={0.8 * k} />}
+            {p.port || p.meal ? (
+              <>
+                <circle cx={p.x} cy={p.y} r={p.meal ? R * 0.85 : R} fill={p.meal ? '#e3a72f' : p.port === 'start' ? '#2f8f6f' : '#c8372d'} stroke="#fff" strokeWidth={1.8 * k} />
+                <text x={p.x} y={p.y + 2.6 * k} fontSize={(p.meal ? 6.5 : 7.5) * k} fontWeight="800" fill="#fff" textAnchor="middle">
+                  {p.meal ? (lang === 'en' ? 'F' : '餐') : p.port === 'start' ? (lang === 'en' ? 'S' : '起') : lang === 'en' ? 'E' : '终'}
+                </text>
+              </>
+            ) : (
+              <>
+                <circle cx={p.x} cy={p.y} r={R} fill={p.night ? INK : BLUE} stroke="#fff" strokeWidth={1.8 * k} />
+                <text x={p.x} y={p.y + 2.8 * k} fontSize={8 * k} fontWeight="800" fill="#fff" textAnchor="middle">
+                  {p.n}
+                </text>
+              </>
+            )}
+            {lb && (
+              <g>
+                <rect x={lb.x} y={lb.y} width={lb.w} height={lb.h} rx={lb.h / 2} fill="#fff" fillOpacity="0.94" stroke="#dbe3f0" strokeWidth={0.6 * k} />
+                <text x={lb.x + lb.w / 2} y={lb.y + lb.h / 2 + FS * 0.36} fontSize={FS} fontWeight="600" fill={INK} textAnchor="middle">
+                  {lb.name}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <text x={vx + vw - 5 * k} y={vy + vh - 5 * k} fontSize={6.5 * k} fill={INK} fillOpacity="0.45" textAnchor="end">
+        {lang === 'en' ? 'Generated by Aoban · not to scale' : '澳伴自动生成 · 示意图'}
       </text>
     </svg>
   );

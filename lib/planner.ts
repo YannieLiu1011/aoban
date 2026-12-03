@@ -6,8 +6,8 @@ import { findPlaces, PLACES, placeById, km, portById, type Port } from './places
 import { attachReminders, isNight, safetyOn } from './reminders';
 import { closedText, findShuttle, shuttleText } from './shuttle';
 import { filterIdol, IDOL_ROUTES, IDOL_SOURCE_TITLE, idolRouteById, type IdolRoute } from './idol';
-import { CURATED_SETS, CURATED_SOURCE, OLDYOUNG_TWO_DAYS, type CuratedPoint, type CuratedRoute, type CuratedSetId } from './curated';
-import type { Budget, Island, Place, Plan, PlanDay, PlanStop, Preferences, PrefTag, Source } from './types';
+import { MAP_STOPS, CURATED_SETS, CURATED_SOURCE, OLDYOUNG_TWO_DAYS, type CuratedPoint, type CuratedRoute, type CuratedSetId } from './curated';
+import type { AnswerCard, CardPoint, Budget, Island, Place, Plan, PlanDay, PlanStop, Preferences, PrefTag, Source } from './types';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 type L = { zh: string; en: string };
@@ -418,6 +418,7 @@ function idolDay(route: IdolRoute): PlanDay {
     stops,
     idolRouteId: route.id,
     mapImage: route.map,
+    mapStops: route.points.map((pt) => pt.name),
   };
 }
 
@@ -455,6 +456,8 @@ interface CuratedDay {
   title: string;
   points: CuratedPoint[];
   maps: string[];
+  /** 单条路线原样使用时，路线图上的地点顺序 */
+  mapStops?: string[];
 }
 
 const ISLAND_ORDER: Island[] = ['peninsula', 'taipa', 'coloane'];
@@ -521,7 +524,7 @@ export function curatedDays(setId: CuratedSetId, slots: number, islands: Island[
     const routes = setId === 'oldyoung' && slots >= 2 ? OLDYOUNG_TWO_DAYS : set.routes;
     const out = routes
       .slice(0, slots)
-      .map((r) => ({ title: `${label}｜${r.title}`, points: r.points.filter(inIslands), maps: r.map ? [r.map] : [] }))
+      .map((r) => ({ title: `${label}｜${r.title}`, points: r.points.filter(inIslands), maps: r.map ? [r.map] : [], mapStops: r.map ? MAP_STOPS[r.map] : undefined }))
       .filter((d) => sightCount(d.points) >= 2);
     // 天数比这套路线多：用同属「家庭出行」的另外两套补上（带路线图），已经去过的景点不重复
     const siblings: CuratedSetId[] = ({ kids: ['oldyoung', 'elder'], elder: ['oldyoung', 'kids'], oldyoung: ['elder', 'kids'] } as Record<string, CuratedSetId[]>)[setId];
@@ -536,7 +539,7 @@ export function curatedDays(setId: CuratedSetId, slots: number, islands: Island[
         if (sightCount(pts) < 3) continue;
         pts.filter((p) => p.kind === 'sight').forEach((p) => seen.add(key(p)));
         if (r.map) usedMaps.add(r.map);
-        out.push({ title: `${CURATED_SETS[sid].label}｜${r.title}`, points: pts, maps: r.map ? [r.map] : [] });
+        out.push({ title: `${CURATED_SETS[sid].label}｜${r.title}`, points: pts, maps: r.map ? [r.map] : [], mapStops: r.map ? MAP_STOPS[r.map] : undefined });
       }
     }
     return out;
@@ -554,7 +557,7 @@ export function curatedDays(setId: CuratedSetId, slots: number, islands: Island[
     const last = k === groups.length - 1;
     const pts = g.length === 1 ? g[0].points : mergeRoutes(g, first ? start : undefined, last ? end : undefined);
     const title = g.length === 1 ? g[0].title : `${g.map((r) => ({ peninsula: '澳门半岛', taipa: '氹仔路氹', coloane: '路环' })[routeIsland(r)]).join(' + ')} 精华（推荐路线合并）`;
-    return { title: `${label}｜${title}`, points: addMust(pts, false), maps: g.map((r) => r.map).filter(Boolean) as string[] };
+    return { title: `${label}｜${title}`, points: addMust(pts, false), maps: g.map((r) => r.map).filter(Boolean) as string[], mapStops: g.length === 1 && g[0].map ? MAP_STOPS[g[0].map] : undefined };
   });
 }
 
@@ -749,7 +752,7 @@ export function generatePlan(prefs: Preferences, opts: GenerateOptions = {}): Pl
       mustTips(stops);
       if (planDays.length === 0 && startPort) stops.unshift(portStop(startPort, 'start'));
       if (planDays.length === days - 1 && endPort) stops.push(portStop(endPort, 'end'));
-      const day = retimeDay({ id: uid(), title: { zh: cd.title, en: cd.title }, stops, budget, walkLimitKm: gentle ? 0.8 : undefined, mapImages: cd.maps, curatedSet: label });
+      const day = retimeDay({ id: uid(), title: { zh: cd.title, en: cd.title }, stops, budget, walkLimitKm: gentle ? 0.8 : undefined, mapImages: cd.maps, mapStops: cd.mapStops, curatedSet: label });
       if (k === 0) day.advice = CURATED_SETS[setId].tips.map((t) => ({ zh: `${label}小提示：${t}`, en: t }));
       planDays.push(day);
     });
@@ -1068,4 +1071,49 @@ export { isNight };
 /** 用户手动调整后（排序、删除、改时间），重算时间、交通和提醒；纯计算，前端离线也能用 */
 export function recompute(plan: Plan, prefs: Preferences): Plan {
   return attachReminders({ ...plan, days: plan.days.map(retimeDay), updatedAt: new Date().toISOString() }, prefs);
+}
+
+/**
+ * 「从 A 到 B 怎么去」：用和计划本同一套规则算步行 / 发财车 / 巴士 / 打车，
+ * 给助手直接回答（不消耗知乎额度，断网也能算）。
+ */
+export type Endpoint = Place | Port;
+const isPort = (x: Endpoint): x is Port => 'aliases' in x && !('kind' in x);
+const epStop = (x: Endpoint): PlanStop =>
+  isPort(x) ? { id: uid(), name: x.name, start: '09:00', minutes: 0, lat: x.lat, lng: x.lng, tips: [], sources: [], reminders: [], port: true } : stopFromPlace(x);
+export function howToGo(a: Endpoint, b: Endpoint): { text: string; card: AnswerCard } {
+  const A = epStop(a);
+  const B = epStop(b);
+  const d = km({ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng });
+  const dist = d < 1 ? `${Math.round(d * 1000 / 50) * 50} 米` : `${d.toFixed(1)} 公里`;
+  const points: CardPoint[] = [];
+  const lines: string[] = [];
+  const walkMin = Math.round((d * 1.3 / 4.5) * 60);
+  if (d < 1.6) {
+    points.push({ icon: '🚶', title: '步行', text: `约 ${walkMin} 分钟，最方便` });
+    lines.push(`- 🚶 步行：约 ${walkMin} 分钟。`);
+  }
+  const mid = leg(A, B, 0.01, 14 * 60, 'mid');
+  const low = leg(A, B, 0.01, 14 * 60, 'low');
+  const taxi = leg(A, B, 0.01, 10 * 60, 'high');
+  if (mid?.text.mode === 'shuttle') {
+    points.push({ icon: '🆓', title: '发财车', text: `${mid.text.zh}（免费）` });
+    lines.push(`- 🆓 发财车：${mid.text.zh}，免费，不用是住客。`);
+  }
+  if (d >= 1 && low) {
+    points.push({ icon: '🚌', title: '巴士', text: `${low.text.zh}，6 澳门元（澳门通 3 元）` });
+    lines.push(`- 🚌 巴士：${low.text.zh}，6 澳门元（登记澳门通 3 元），用「澳门出行」App 查具体线路。`);
+  }
+  if (d >= 0.8 && taxi) {
+    const fare = taxiFare(d, A, isPort(b) ? undefined : b.area);
+    points.push({ icon: '🚕', title: '打车', text: `${taxi.text.zh}，约 ${fare} 澳门元` });
+    lines.push(`- 🚕 打车：${taxi.text.zh}，约 ${fare} 澳门元（按里程估算，以计价器为准）。上车：${pickup(A).zh}。`);
+  }
+  const best = d < 1.6 ? '步行就到' : mid?.text.mode === 'shuttle' ? '有免费发财车可坐' : d > 3 ? '打车最省事，省钱就坐巴士' : '打车或坐巴士都行';
+  const headline = `${a.name.zh} → ${b.name.zh}：直线约 ${dist}，${best}`;
+  const warn = d >= 1.6 ? '下午 4–5 点的士交班，比较难打车，提前叫车或改坐巴士' : undefined;
+  return {
+    text: `从${a.name.zh}到${b.name.zh}直线约 ${dist}。\n\n${lines.join('\n')}\n\n下午 4–5 点的士交班比较难打车；时间和车费是估算，出发前用高德或「澳门出行」看实时路线。`,
+    card: { headline, points: points.slice(0, 4), warn },
+  };
 }

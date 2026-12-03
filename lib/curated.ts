@@ -520,3 +520,13 @@ export const CURATED_SETS: Record<CuratedSetId, CuratedSet> = {
 };
 
 export const CURATED_SOURCE = (label: string) => `澳伴推荐路线 · ${label}（团队整理）`;
+
+/**
+ * 每张路线图实际画的是哪条路线（按图上的顺序列出地点：有地点库 id 用 id，没有用名字）。
+ * 情侣线借用单人线的图、两天一夜借用老少同行线的图，所以要以「图本身」为准判断是否完全一致。
+ */
+export const MAP_STOPS: Record<string, string[]> = (() => {
+  const out: Record<string, string[]> = {};
+  for (const set of [SOLO, FRIENDS, KIDS, ELDER, OLDYOUNG, FOOD, PHOTO]) for (const r of set.routes) if (r.map && !out[r.map]) out[r.map] = r.points.map((p) => p.placeId ?? p.name);
+  return out;
+})();

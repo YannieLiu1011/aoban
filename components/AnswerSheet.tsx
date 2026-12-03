@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { answerTopics, buildDraft, zhihuCredits } from '@/lib/answer';
 import type { Dict } from '@/lib/i18n';
 import type { Lang, Plan, Preferences, SuggestedQuestion } from '@/lib/types';
+import { isArrived } from '@/lib/types';
 
 type Q = SuggestedQuestion & { topic?: string };
 
 /** 旅行结束：把今天的经历整理成知乎回答，对准正在等人回答的问题，复制后直接去知乎发 */
 export default function AnswerSheet(props: { t: Dict; lang: Lang; plan: Plan; prefs: Preferences; dayIdx: number; onClose: () => void }) {
   const { t, plan, prefs } = props;
-  const withArrivals = plan.days.map((d, i) => (d.stops.some((s) => s.arrivedAt) ? i : -1)).filter((i) => i >= 0);
+  const withArrivals = plan.days.map((d, i) => (d.stops.some(isArrived) ? i : -1)).filter((i) => i >= 0);
   const [days, setDays] = useState<number[]>(withArrivals.length ? withArrivals : [props.dayIdx]);
   const [photos, setPhotos] = useState(true);
   const [credits, setCredits] = useState(true);

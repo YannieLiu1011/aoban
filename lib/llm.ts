@@ -47,3 +47,40 @@ export async function llmJson<T>(system: string, user: string): Promise<T | null
     return null;
   }
 }
+
+/**
+ * 把回答压成要点卡用的小模型：优先通用大模型，没有就用阿里云百炼（千问）。
+ * 超时很短，拿不到就让调用方走规则版本。
+ */
+export async function llmQuick(system: string, user: string, timeoutMs = 7000): Promise<string | null> {
+  const useLlm = LLM_CONFIGURED;
+  const key = useLlm ? process.env.LLM_API_KEY : process.env.DASHSCOPE_API_KEY;
+  if (!key) return null;
+  const base = useLlm
+    ? process.env.LLM_BASE_URL || 'https://api.deepseek.com/v1'
+    : (process.env.DASHSCOPE_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1').replace(/\/$/, '');
+  const model = useLlm ? process.env.LLM_MODEL || 'deepseek-chat' : process.env.DASHSCOPE_CHAT_MODEL || 'qwen-plus';
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: `${system}\n只输出一个 JSON 对象，不要输出其他文字。` },
+          { role: 'user', content: user },
+        ],
+        temperature: 0.1,
+        max_tokens: 500,
+        response_format: { type: 'json_object' },
+      }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    return json.choices?.[0]?.message?.content ?? null;
+  } catch {
+    return null;
+  }
+}

@@ -1,11 +1,12 @@
 /**
  * 把一天（或几天）的旅程整理成知乎回答草稿。
- * 原则：只写用户真实记录的内容（打卡时间、随手记、备注）和行程里有出处的数据（发财车时刻表），
+ * 原则：只写用户真实记录的内容（打卡、随手记、备注；不写钟点时间）和行程里有出处的数据（发财车时刻表），
  * 不编造店名、价格、评价。没有打卡记录时明确提示「按计划生成，发之前请改成实际经历」。
  */
 import { feedbackById } from './feedback';
 import { findShuttle, node, toMin } from './shuttle';
 import type { Plan, PlanDay, PlanStop, Preferences } from './types';
+import { isArrived } from './types';
 
 export interface DraftOptions {
   /** 要回答的知乎问题标题 */
@@ -46,7 +47,6 @@ export interface Draft {
   facts: number;
 }
 
-const ymd = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 const fromIso = (s?: string) => (s ? new Date(`${s}T12:00:00`) : undefined);
 
 function who(prefs: Preferences): string {
@@ -74,22 +74,22 @@ function label(s: PlanStop): string {
 /** 草稿里显示的站：有打卡就只写打卡过的；没打卡就写整份计划 */
 function visited(day: PlanDay): { stops: PlanStop[]; real: boolean } {
   // 打卡过的站 + 出发/返回口岸（路线要从口岸说起）
-  const real = day.stops.filter((s) => s.arrivedAt || s.port);
-  return day.stops.some((s) => s.arrivedAt) ? { stops: real, real: true } : { stops: day.stops.filter((s) => !(s.meal && !s.placeId)), real: false };
+  const real = day.stops.filter((s) => isArrived(s) || s.port);
+  return day.stops.some(isArrived) ? { stops: real, real: true } : { stops: day.stops.filter((s) => !(s.meal && !s.placeId)), real: false };
 }
 
 export function buildDraft(plan: Plan, prefs: Preferences, opts: DraftOptions): Draft {
   const now = opts.now ?? new Date();
   const days = opts.days.map((i) => plan.days[i]).filter(Boolean);
   const firstDate = fromIso(days.find((d) => d.date)?.date) ?? now;
-  const arrived = days.reduce((n, d) => n + d.stops.filter((s) => s.arrivedAt).length, 0);
+  const arrived = days.reduce((n, d) => n + d.stops.filter(isArrived).length, 0);
   const lines: string[] = [];
   const facts: string[] = [];
 
   // ── 开头
   const w = who(prefs);
   const head = arrived
-    ? `${ymd(firstDate)}刚去过澳门${w ? `（${w}）` : ''}，玩了 ${days.length} 天。下面是实际走的路线和几条网上不太好找的新鲜信息，供参考。`
+    ? `最近刚去过澳门${w ? `（${w}）` : ''}，玩了 ${days.length} 天。下面是实际走的路线和几条网上不太好找的新鲜信息，供参考。`
     : `准备${w ? `（${w}）` : ''}去澳门 ${days.length} 天，这是我排的路线，供参考。`;
   lines.push(opts.question ? `关于「${opts.question}」，${head}` : head);
 
@@ -106,9 +106,10 @@ export function buildDraft(plan: Plan, prefs: Preferences, opts: DraftOptions): 
   days.forEach((d, di) => {
     if (days.length > 1) lines.push(`· 第 ${di + 1} 天`);
     const { stops, real } = visited(d);
+    let k = 0;
     stops.forEach((s) => {
-      if (s.port && !s.arrivedAt && !s.note && !s.feedback?.length) return; // 口岸只在路线里出现
-      const at = s.arrivedAt ?? s.start;
+      if (s.port && !isArrived(s) && !s.note && !s.feedback?.length) return; // 口岸只在路线里出现
+      const at = ''; // 不写钟点时间
       const bits: string[] = [];
       const prev = d.stops[d.stops.indexOf(s) - 1];
       if (s.transport?.mode === 'shuttle' && prev) bits.push(`从${label(prev).replace(/^从|出发$/g, '')}坐免费发财车过去`);
@@ -120,10 +121,10 @@ export function buildDraft(plan: Plan, prefs: Preferences, opts: DraftOptions): 
         }
       }
       if (s.note?.trim()) bits.push(s.note.trim());
-      lines.push(`${at} ${label(s)}${bits.length ? `：${bits.join('；')}。` : ''}`);
+      lines.push(`${++k}. ${label(s)}${bits.length ? `：${bits.join('；')}。` : ''}`);
       if (opts.photoSlots && !s.port && !(s.meal && !s.placeId)) lines.push(`【这里放一张${label(s)}的照片】`);
     });
-    if (!real) lines.push('（还没有打卡记录，以上是计划时间）');
+    if (!real) lines.push('（以上是计划路线，还没有实地打卡，发之前可以改成自己的真实经历）');
   });
 
   // ── 发财车：行程里实际用到的线路，附时刻表出处
@@ -133,7 +134,7 @@ export function buildDraft(plan: Plan, prefs: Preferences, opts: DraftOptions): 
       const prev = d.stops[i - 1];
       if (!prev || prev.lat === undefined || s.lat === undefined || prev.lng === undefined || s.lng === undefined) return;
       if (s.transport?.mode !== 'shuttle' && !s.transport?.warn) return;
-      const depart = toMin(prev.arrivedAt ?? prev.start) + prev.minutes;
+      const depart = toMin(prev.start) + prev.minutes;
       const r = findShuttle({ lat: prev.lat, lng: prev.lng }, { lat: s.lat, lng: s.lng }, depart);
       const leg = r.ok ?? r.closed;
       if (!leg) return;

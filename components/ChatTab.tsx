@@ -5,6 +5,19 @@ import type { Dict } from '@/lib/i18n';
 import { ALIASES, findPlaces } from '@/lib/places';
 import type { ChatMessage, Lang, Plan, SuggestedQuestion } from '@/lib/types';
 import Markdown, { stripMarkdown } from './Markdown';
+import AnswerCard from './AnswerCard';
+import { summarize } from '@/lib/summary';
+import { FAQS, type Faq } from '@/lib/faq';
+
+const FAQ_CATS: { cat: Faq['cat']; icon: string }[] = [
+  { cat: '过关', icon: '🛂' },
+  { cat: '交通', icon: '🚌' },
+  { cat: '花钱', icon: '💰' },
+  { cat: '安全', icon: '🛡' },
+  { cat: '规矩', icon: '🚭' },
+  { cat: '玩', icon: '🎡' },
+];
+const ROUTE_QS = ['从关闸到大三巴怎么去？', '从威尼斯人到大三巴怎么去？', '大三巴附近吃什么？'];
 import { Mascot, TileArt } from './art';
 import Sources from './Sources';
 
@@ -33,8 +46,10 @@ export default function ChatTab(props: {
   onSend: (text: string) => void;
   onViewPlan: () => void;
   onNew: () => void;
-  onHistory: () => void;
-  historyCount: number;
+  /** 已收藏的消息 id */
+  savedIds: string[];
+  onToggleSave: (m: ChatMessage, question: string) => void;
+  onOpenSaved: () => void;
   onCopied: () => void;
 }) {
   const { t, messages, busy } = props;
@@ -58,25 +73,79 @@ export default function ChatTab(props: {
       <div className="chat-head">
         <h1 className="page-title">{t.tabChat}</h1>
         <div className="row">
-          <button className="btn small ghost" onClick={props.onHistory}>
-            {t.history}
-            {props.historyCount > 0 && <span className="count">{props.historyCount}</span>}
+          <button className="btn small ghost saved-btn" onClick={props.onOpenSaved}>
+            ⭐ {t.savedTitle}
+            {props.savedIds.length > 0 && <span className="count">{props.savedIds.length}</span>}
           </button>
           <button className="btn small ghost" disabled={!messages.length || busy} onClick={props.onNew}>
             {t.newChat}
           </button>
         </div>
       </div>
-      <div className="msgs" style={{ paddingBottom: props.suggestions.length ? 150 : 110 }} aria-live="polite">
+      <div className="msgs" style={{ paddingBottom: props.suggestions.length || messages.length ? 150 : 110 }} aria-live="polite">
         <div className="chat-hello">
           <TileArt wide glyph="square" tint="#E8EFFA" label="" />
           <div>{t.chatHello}</div>
         </div>
-        {messages.map((m) => (
+        {!messages.length && props.lang === 'zh' && (
+          <section className="faq">
+            <h2 className="faq-title">
+              📋 游客常见问题<small>点一下就能看答案，不联网也准确</small>
+            </h2>
+            <div className="faq-grid">
+              {FAQ_CATS.map(({ cat, icon }) => {
+                const qs = FAQS.filter((f) => f.cat === cat);
+                if (!qs.length) return null;
+                return (
+                  <div key={cat} className="faq-group">
+                    <b>
+                      <span aria-hidden>{icon}</span> {cat}
+                    </b>
+                    {qs.map((f) => (
+                      <button key={f.id} onClick={() => submit(f.q)}>
+                        {f.q}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
+              <div className="faq-group">
+                <b>
+                  <span aria-hidden>🧭</span> 路线和吃
+                </b>
+                {ROUTE_QS.map((q) => (
+                  <button key={q} onClick={() => submit(q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+        {messages.map((m, mi) => {
+          // 长回答压成要点卡；完整回答收在下面，需要时展开
+          const card = m.role === 'assistant' && !m.planChanged ? (m.card ?? (m.text.length > 140 ? summarize(m.text) : null)) : null;
+          const question = [...messages.slice(0, mi)].reverse().find((x) => x.role === 'user')?.text ?? '';
+          const saved = props.savedIds.includes(m.id);
+          return (
           <div key={m.id} className={`msg-row ${m.role}`}>
             {m.role === 'assistant' && <Mascot size={30} />}
-            <div className={`msg ${m.role}`}>
-              {m.role === 'assistant' ? <Markdown text={m.text} /> : m.text}
+            <div className={`msg ${m.role} ${card ? 'has-card' : ''}`}>
+              {m.role === 'assistant' ? (
+                card ? (
+                  <>
+                    <AnswerCard card={card} />
+                    <details className="full-ans">
+                      <summary>{t.fullAnswer}</summary>
+                      <Markdown text={m.text} />
+                    </details>
+                  </>
+                ) : (
+                  <Markdown text={m.text} />
+                )
+              ) : (
+                m.text
+              )}
               {m.role === 'assistant' && !m.planChanged && props.plan && (() => {
                 const places = findPlaces(m.text).filter((p) => !inPlan.has(p.id) && !avoided(m.text, [p.name.zh, ...(ALIASES[p.id] ?? [])])).slice(0, 4);
                 if (!places.length) return null;
@@ -114,23 +183,29 @@ export default function ChatTab(props: {
                 </div>
               )}
               {m.role === 'assistant' && (
-                <button
-                  className="copy"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(stripMarkdown(m.text));
-                      props.onCopied();
-                    } catch {
-                      /* 浏览器不允许时忽略 */
-                    }
-                  }}
-                >
-                  {t.copy}
-                </button>
+                <div className="msg-actions">
+                  <button className={`fav ${saved ? 'on' : ''}`} aria-pressed={saved} onClick={() => props.onToggleSave({ ...m, card: card ?? undefined }, question)}>
+                    {saved ? `★ ${t.saved}` : `☆ ${t.save}`}
+                  </button>
+                  <button
+                    className="copy"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(stripMarkdown(m.text));
+                        props.onCopied();
+                      } catch {
+                        /* 浏览器不允许时忽略 */
+                      }
+                    }}
+                  >
+                    {t.copy}
+                  </button>
+                </div>
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
         {busy && (
           <div className="msg-row assistant">
             <Mascot size={30} />
@@ -144,13 +219,20 @@ export default function ChatTab(props: {
 
       <div className="composer">
         <div className="composer-inner">
-          {props.suggestions.length > 0 && (
+          {(messages.length > 0 || props.suggestions.length > 0) && (
             <div className="suggest" aria-label={t.suggested}>
               {props.suggestions.map((s) => (
                 <button key={s.title} onClick={() => submit(s.title)}>
                   {s.title}
                 </button>
               ))}
+              {messages.length > 0 &&
+                props.lang === 'zh' &&
+                FAQS.filter((f) => !messages.some((m) => m.text === f.q)).map((f) => (
+                  <button key={f.id} className="faq-chip" onClick={() => submit(f.q)}>
+                    {f.q}
+                  </button>
+                ))}
             </div>
           )}
           <form

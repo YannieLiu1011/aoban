@@ -5,6 +5,7 @@ import knowledge from '@/data/knowledge.json';
 import type { Dict } from '@/lib/i18n';
 import { placeById } from '@/lib/places';
 import type { Lang, Plan, PlanStop } from '@/lib/types';
+import { isArrived } from '@/lib/types';
 import { meters, type NavTarget } from '@/lib/nav';
 import LegLine from './LegLine';
 import { PlaceCover, TileArt } from './art';
@@ -91,10 +92,16 @@ export default function TodayTab(props: {
   const d = Math.min(props.dayIdx, plan.days.length - 1);
   const stops = plan.days[d].stops;
   const night = minute >= toMin('18:30') || minute < toMin('05:00');
-  const current = stops.find((s) => toMin(s.start) <= minute && minute < toMin(s.start) + s.minutes);
-  const next = stops.find((s) => toMin(s.start) > minute);
-  const focus: PlanStop | undefined = current ?? next;
-  const later = stops.filter((s) => toMin(s.start) > minute && s !== focus);
+  // 不看钟点：按打卡进度走。最后一个打过卡的站之后，第一个没打卡的就是「下一站」；
+  // 这样头天晚上排第二天的路线，打开也能看到完整的第一站，而不是「今天已结束」
+  const lastDone = stops.reduce((k, s, i) => (isArrived(s) ? i : k), -1);
+  // 出发口岸不算一站（人已经过关了）
+  const focus: PlanStop | undefined = stops.find((s, i) => i > lastDone && !isArrived(s) && !(s.port && i === 0));
+  const fi = focus ? stops.indexOf(focus) : -1;
+  const later = fi >= 0 ? stops.slice(fi + 1) : [];
+  const countable = stops.filter((s) => !s.port && !s.fixed);
+  const doneN = countable.filter(isArrived).length;
+  const current = lastDone >= 0 ? stops[lastDone] : undefined;
   const distLine = (() => {
     if (!focus || focus.lat === undefined || focus.lng === undefined) return null;
     if (!wantLoc) return <button onClick={() => setWantLoc(true)}>{t.howFar}</button>;
@@ -148,16 +155,21 @@ export default function TodayTab(props: {
               kind={focus.meal ? 'meal' : focus.fixed || focus.port ? 'fixed' : undefined}
               label={L(focus.name)}
             />
-            <span className="hero-label">{current ? t.todayNow : t.todayNext}</span>
+            <span className="hero-label">{lastDone < 0 ? t.todayFirst : t.todayNext}</span>
             {!!focus.hot && <span className="hot-tag">🔥 {t.hotBadge}</span>}
           </div>
           <div className="hero-body">
-            <p className="hero-time">
-              <span>
-                {!focus.fixed && <small className="about">{t.about}</small>}
-                {focus.start}
-              </span>
-            </p>
+            <div className="today-progress" aria-label={t.todayProgress(doneN, countable.length)}>
+              <div className="bar">
+                <i style={{ width: `${countable.length ? Math.round((doneN / countable.length) * 100) : 0}%` }} />
+              </div>
+              <span>{t.todayProgress(doneN, countable.length)}</span>
+            </div>
+            {current && !current.port && (
+              <p className="today-prev">
+                ✓ {t.arrivedDone} · {L(current.name)}
+              </p>
+            )}
             <h2>{L(focus.name)}</h2>
             {focus.tips[0] && <p className="hero-tip">{L(focus.tips[1] ?? focus.tips[0])}</p>}
             {distLine && <p className="dist">{distLine}</p>}
@@ -199,7 +211,7 @@ export default function TodayTab(props: {
           <ol className="later">
             {later.map((s) => (
               <li key={s.id}>
-                <span className="later-time">{s.start}</span>
+                <span className="later-time">{stops.indexOf(s) - fi}</span>
                 <PlaceCover placeId={s.placeId} area={s.placeId ? placeById(s.placeId)?.area : undefined} kind={s.meal ? 'meal' : s.fixed || s.port ? 'fixed' : undefined} label="" />
                 <span className="later-name">{L(s.name)}</span>
               </li>
@@ -210,7 +222,7 @@ export default function TodayTab(props: {
 
       {props.onAnswer && plan && (() => {
         const day = plan.days[props.dayIdx];
-        const n = day?.stops.filter((x) => x.arrivedAt).length ?? 0;
+        const n = day?.stops.filter(isArrived).length ?? 0;
         if (!n) return null;
         return (
           <div className="ans-cta">

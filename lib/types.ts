@@ -126,7 +126,10 @@ export interface PlanStop {
   /** 口岸（出发或返回） */
   port?: boolean;
   /** 点「我到了」时的实际时间 HH:mm（写知乎回答时用） */
+  /** 旧版本记录的到达时间（只用来兼容老数据，新版本不再记时间） */
   arrivedAt?: string;
+  /** 点过「我到了」：只记打卡，不记时间 */
+  arrived?: boolean;
   /** 旅途中随手记的实际情况（lib/feedback.ts 里的选项） */
   feedback?: string[];
   /** 所在片区（追星路线的点位不在地点库里，靠这个判断在哪里打车） */
@@ -160,6 +163,8 @@ export interface PlanDay {
   mapImage?: string;
   /** 团队推荐路线的路线图（一天合并了几条路线时有多张） */
   mapImages?: string[];
+  /** 路线图上的地点（按顺序）：当天的地点和它完全一致才显示这张图，否则显示自动生成的路线图 */
+  mapStops?: string[];
   /** 按哪个标签的推荐路线排的，如「单人出行」 */
   curatedSet?: string;
 }
@@ -188,6 +193,33 @@ export interface ChatMessage {
   sources?: Source[];
   /** 助手对计划本做了修改时的说明 */
   planChanged?: boolean;
+  /** 长回答压缩后的要点卡 */
+  card?: AnswerCard;
+}
+
+export interface CardPoint {
+  icon: string;
+  title: string;
+  text: string;
+}
+export interface AnswerCard {
+  /** 一句话结论 */
+  headline: string;
+  points: CardPoint[];
+  /** 最需要注意的一条 */
+  warn?: string;
+}
+
+/** 游客收藏的回答（只存在这台手机的浏览器里） */
+export interface SavedAnswer {
+  id: string;
+  /** 原消息 id，用来判断是否已收藏 */
+  msgId: string;
+  question: string;
+  text: string;
+  card?: AnswerCard;
+  sources?: Source[];
+  at: string;
 }
 
 export interface SuggestedQuestion {
@@ -225,4 +257,14 @@ export interface ZhihuUser {
   id: string;
   name: string;
   avatar?: string;
+}
+
+/** 这一站是否已打卡（兼容旧数据里的 arrivedAt） */
+export const isArrived = (s: { arrived?: boolean; arrivedAt?: string }) => Boolean(s.arrived || s.arrivedAt);
+
+/** 当天行程是否和提前做好的路线图完全一致（口岸、订单不算；顺序、地点都要一样） */
+export function mapMatches(day: { stops: { name: { zh: string }; placeId?: string; port?: boolean; fixed?: boolean }[]; mapStops?: string[] }): boolean {
+  if (!day.mapStops?.length) return false;
+  const names = day.stops.filter((s) => !s.port && !s.fixed).map((s) => s.placeId ?? s.name.zh);
+  return names.length === day.mapStops.length && names.every((n, i) => n === day.mapStops![i]);
 }

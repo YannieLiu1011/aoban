@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { dict } from '@/lib/i18n';
 import type { NavTarget } from '@/lib/nav';
 import { generatePlan, recompute } from '@/lib/planner';
-import type { ChatMessage, Plan, Preferences, PrefTag, Source, SuggestedQuestion, ZhihuUser } from '@/lib/types';
+import type { ChatMessage, SavedAnswer, Plan, Preferences, PrefTag, Source, SuggestedQuestion, ZhihuUser } from '@/lib/types';
+import { isArrived } from '@/lib/types';
 import ChatTab from './ChatTab';
 import DiscoverTab, { type DiscoverSeg } from './DiscoverTab';
 import { Mascot, Skyline } from './art';
@@ -16,7 +17,8 @@ import { useHant } from './useHant';
 import { toHans } from '@/lib/hant';
 import GuidesSheet, { type GuideRequest } from './GuidesSheet';
 import Onboarding from './Onboarding';
-import HistorySheet, { type ChatSession } from './HistorySheet';
+import { type ChatSession } from './HistorySheet';
+import SavedSheet from './SavedSheet';
 import NavSheet from './NavSheet';
 import PrefsSheet from './PrefsSheet';
 import QrCode from './QrCode';
@@ -81,7 +83,8 @@ export default function App() {
   const [guidesOpen, setGuidesOpen] = useState(false);
   const [navTarget, setNavTarget] = useState<NavTarget | null>(null);
   const [chatHistory, setChatHistory] = useState<ChatSession[]>([]);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [savedItems, setSavedItems] = useState<SavedAnswer[]>([]);
+  const [savedOpen, setSavedOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [answerOpen, setAnswerOpen] = useState(false);
   const [script, setScript] = useState<'hans' | 'hant'>('hans');
@@ -118,6 +121,7 @@ export default function App() {
     }
     setMessages(store.get<ChatMessage[]>('chat') ?? []);
     setChatHistory(store.get<ChatSession[]>('chatHistory') ?? []);
+    setSavedItems(store.get<SavedAnswer[]>('saved') ?? []);
     setReady(true);
     api<Status>('/api/status').then(setStatus).catch(() => setStatus({ zhihu: false, oauth: false, llm: false, user: null }));
     const login = new URLSearchParams(location.search).get('login');
@@ -132,6 +136,7 @@ export default function App() {
   useEffect(() => { if (ready) store.set('plan', plan); }, [plan, ready]);
   useEffect(() => { if (ready) store.set('dayIdx', dayIdx); }, [dayIdx, ready]);
   useEffect(() => { if (ready) store.set('chatHistory', chatHistory); }, [chatHistory, ready]);
+  useEffect(() => { if (ready) store.set('saved', savedItems); }, [savedItems, ready]);
   // 切换标签时回到页面顶部（助手页会自己滚到最新消息）
   useEffect(() => {
     if (tab === 'chat') return;
@@ -243,30 +248,20 @@ export default function App() {
     [prefs],
   );
 
-  /** 「我到了」：这一站按现在的时间开始，后面的行程自动顺延 */
+  /** 「我到了」：只给这一站打个卡（不记时间、不按钟点重排），再点一次取消 */
   const arrive = useCallback(
     (dayIdx: number, stopId: string) => {
       if (!plan || !prefs) return;
-      const d = new Date();
-      const m = Math.round((d.getHours() * 60 + d.getMinutes()) / 5) * 5;
-      const at = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-      // 记下精确的到达时间和日期（写知乎回答时用），行程按取整后的时间顺延
-      const exact = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      setPlan(
-        recompute(
-          {
-            ...plan,
-            days: plan.days.map((x, i) =>
-              i === dayIdx
-                ? { ...x, date: x.date ?? today, anchor: { stopId, at }, stops: x.stops.map((st) => (st.id === stopId ? { ...st, arrivedAt: exact } : st)) }
-                : x,
-            ),
-          },
-          prefs,
+      const stop = plan.days[dayIdx]?.stops.find((s) => s.id === stopId);
+      if (!stop) return;
+      const on = !isArrived(stop);
+      setPlan({
+        ...plan,
+        days: plan.days.map((x, i) =>
+          i === dayIdx ? { ...x, anchor: undefined, stops: x.stops.map((st) => (st.id === stopId ? { ...st, arrived: on, arrivedAt: undefined } : st)) } : x,
         ),
-      );
-      setToast(dict(prefs.lang).arrivedToast(at));
+      });
+      if (on) setToast(dict(prefs.lang).arrivedToast(stop.name[prefs.lang]));
     },
     [plan, prefs],
   );
@@ -327,6 +322,11 @@ export default function App() {
         </div>
         <h1>{t.stageTitle}</h1>
         <p>{t.stageSub}</p>
+        <ul className="stage-feats">
+          {t.stageFeatures.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
         {origin && (
           <div className="qr-card">
             <QrCode value={isLocal && lanUrl ? lanUrl : origin} label={t.qrTitle} />
@@ -453,8 +453,16 @@ export default function App() {
               onSend={send}
               onViewPlan={() => setTab('plan')}
               onNew={newChat}
-              onHistory={() => setHistoryOpen(true)}
-              historyCount={chatHistory.length}
+              savedIds={savedItems.map((x) => x.msgId)}
+              onOpenSaved={() => setSavedOpen(true)}
+              onToggleSave={(m, question) => {
+                if (savedItems.some((x) => x.msgId === m.id)) {
+                  setSavedItems((xs) => xs.filter((x) => x.msgId !== m.id));
+                  return;
+                }
+                setSavedItems((xs) => [{ id: mid(), msgId: m.id, question, text: m.text, card: m.card, sources: m.sources, at: new Date().toISOString() }, ...xs].slice(0, 100));
+                setToast(t.savedToast);
+              }}
               onCopied={() => setToast(t.copied)}
             />
           )}
@@ -551,26 +559,14 @@ export default function App() {
         />
       )}
       {navTarget && <NavSheet t={t} lang={lang} target={navTarget} onClose={() => setNavTarget(null)} />}
-      {historyOpen && (
-        <HistorySheet
+      {savedOpen && (
+        <SavedSheet
           t={t}
           lang={lang}
-          sessions={chatHistory}
-          onOpen={(id) => {
-            const target = chatHistory.find((h) => h.id === id);
-            if (!target) return;
-            // 继续以前的对话：当前对话先存进历史
-            const rest = chatHistory.filter((h) => h.id !== id);
-            const cur = messages.length
-              ? [{ id: mid(), title: messages.find((m) => m.role === 'user')?.text.slice(0, 30) ?? '', at: new Date().toISOString(), messages }]
-              : [];
-            setChatHistory([...cur, ...rest].slice(0, 30));
-            setMessages(target.messages);
-            setHistoryOpen(false);
-          }}
-          onDelete={(id) => setChatHistory((h) => h.filter((x) => x.id !== id))}
-          onClear={() => setChatHistory([])}
-          onClose={() => setHistoryOpen(false)}
+          items={savedItems}
+          onDelete={(id) => setSavedItems((xs) => xs.filter((x) => x.id !== id))}
+          onCopied={() => setToast(t.copied)}
+          onClose={() => setSavedOpen(false)}
         />
       )}
       {toast && <div className="toast">{toast}</div>}
